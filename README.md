@@ -31,7 +31,7 @@ A real-time browser-based sign language translator using computer vision and mac
 
 ## 🚀 Live Demo
 
-Visit the live application: [Sign Language Translator](https://your-domain.com)
+Visit the live application: [Sign Language Translator](https://prashantambat.xyz)
 
 ## 🛠️ Technologies Used
 
@@ -70,8 +70,8 @@ Visit the live application: [Sign Language Translator](https://your-domain.com)
 ### Option 2: Local Server (Recommended)
 ```bash
 # Clone the repository
-git clone https://github.com/prashantambat/sign-language-translator.git
-cd sign-language-translator
+git clone https://github.com/Prashant-ambati/Real-Time-Sign-Language-Translator.git
+cd Real-Time-Sign-Language-Translator
 
 # Serve with Python (Python 3)
 python -m http.server 8000
@@ -216,8 +216,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Prashant Ambati**
 - Website: [prashantambat.xyz](https://prashantambat.xyz)
-- Email: contact@prashantambat.xyz
-- GitHub: [@prashantambat](https://github.com/prashantambat)
+- Email: prashantambati12@gmail.com
+- GitHub: [@Prashant-ambati](https://github.com/Prashant-ambati)
 
 ## 🙏 Acknowledgments
 
@@ -228,10 +228,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📊 Project Stats
 
-![GitHub stars](https://img.shields.io/github/stars/prashantambat/sign-language-translator)
-![GitHub forks](https://img.shields.io/github/forks/prashantambat/sign-language-translator)
-![GitHub issues](https://img.shields.io/github/issues/prashantambat/sign-language-translator)
-![GitHub last commit](https://img.shields.io/github/last-commit/prashantambat/sign-language-translator)
+![GitHub stars](https://img.shields.io/github/stars/Prashant-ambati/Real-Time-Sign-Language-Translator)
+![GitHub forks](https://img.shields.io/github/forks/Prashant-ambati/Real-Time-Sign-Language-Translator)
+![GitHub issues](https://img.shields.io/github/issues/Prashant-ambati/Real-Time-Sign-Language-Translator)
+![GitHub last commit](https://img.shields.io/github/last-commit/Prashant-ambati/Real-Time-Sign-Language-Translator)
 
 ---
 
