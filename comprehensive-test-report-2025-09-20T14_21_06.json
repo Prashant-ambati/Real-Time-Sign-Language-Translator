@@ -1,0 +1,894 @@
+{
+  "timestamp": "2025-09-20T14:21:06.676Z",
+  "overallStatus": "NEEDS_IMPROVEMENT",
+  "testResults": {
+    "system": {
+      "summary": {
+        "totalTests": 40,
+        "passedTests": 22,
+        "failedTests": 18,
+        "criticalFailures": 13,
+        "warnings": 5,
+        "successRate": 55,
+        "totalTime": 5344
+      },
+      "categories": {
+        "dependencies": {
+          "total": 8,
+          "passed": 8,
+          "failed": 0,
+          "results": [
+            {
+              "category": "dependencies",
+              "name": "MediaPipe Hands",
+              "passed": true,
+              "critical": true,
+              "details": "",
+              "timestamp": 1758377873459
+            },
+            {
+              "category": "dependencies",
+              "name": "TensorFlow.js",
+              "passed": true,
+              "critical": true,
+              "details": "",
+              "timestamp": 1758377873460
+            },
+            {
+              "category": "dependencies",
+              "name": "getUserMedia API",
+              "critical": true,
+              "details": "",
+              "timestamp": 1758377873460
+            },
+            {
+              "category": "dependencies",
+              "name": "WebGL Support",
+              "passed": true,
+              "critical": true,
+              "details": "",
+              "timestamp": 1758377873484
+            },
+            {
+              "category": "dependencies",
+              "name": "Web Speech API",
+              "passed": true,
+              "critical": false,
+              "details": "",
+              "timestamp": 1758377873485
+            },
+            {
+              "category": "dependencies",
+              "name": "Service Worker",
+              "passed": true,
+              "critical": false,
+              "details": "",
+              "timestamp": 1758377873485
+            },
+            {
+              "category": "dependencies",
+              "name": "IndexedDB",
+              "passed": true,
+              "critical": false,
+              "details": "",
+              "timestamp": 1758377873485
+            },
+            {
+              "category": "dependencies",
+              "name": "Performance API",
+              "passed": true,
+              "critical": false,
+              "details": "",
+              "timestamp": 1758377873485
+            }
+          ]
+        },
+        "camera": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "results": [
+            {
+              "category": "camera",
+              "name": "Camera Devices Available",
+              "passed": true,
+              "critical": true,
+              "details": "Found 1 video devices",
+              "timestamp": 1758377873489
+            },
+            {
+              "category": "camera",
+              "name": "Camera Access",
+              "passed": true,
+              "critical": true,
+              "details": "Camera access granted",
+              "timestamp": 1758377877068
+            },
+            {
+              "category": "camera",
+              "name": "Video Stream Quality",
+              "passed": true,
+              "critical": false,
+              "details": "Resolution: 640x480",
+              "timestamp": 1758377877069
+            }
+          ]
+        },
+        "models": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "results": [
+            {
+              "category": "models",
+              "name": "TensorFlow.js Backend",
+              "passed": true,
+              "critical": true,
+              "details": "Backend: webgl",
+              "timestamp": 1758377877093
+            },
+            {
+              "category": "models",
+              "name": "MediaPipe Hands",
+              "passed": true,
+              "critical": true,
+              "details": "MediaPipe initialized",
+              "timestamp": 1758377877094
+            },
+            {
+              "category": "models",
+              "name": "Gesture Classifier",
+              "passed": true,
+              "critical": true,
+              "details": "Model created and tested",
+              "timestamp": 1758377878542
+            }
+          ]
+        },
+        "performance": {
+          "total": 3,
+          "passed": 3,
+          "failed": 0,
+          "results": [
+            {
+              "category": "performance",
+              "name": "Memory Usage",
+              "passed": true,
+              "critical": false,
+              "details": "1% used",
+              "timestamp": 1758377878544
+            },
+            {
+              "category": "performance",
+              "name": "Frame Processing",
+              "passed": true,
+              "critical": false,
+              "details": "Estimated FPS: 16667",
+              "timestamp": 1758377878545
+            },
+            {
+              "category": "performance",
+              "name": "TensorFlow.js Performance",
+              "passed": true,
+              "critical": false,
+              "details": "Avg tensor op: 51ms",
+              "timestamp": 1758377878800
+            }
+          ]
+        },
+        "ui": {
+          "total": 14,
+          "passed": 1,
+          "failed": 13,
+          "results": [
+            {
+              "category": "ui",
+              "name": "Element: startButton",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878800
+            },
+            {
+              "category": "ui",
+              "name": "Element: stopButton",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: speechToggle",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: videoElement",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: outputCanvas",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: gestureText",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: confidenceScore",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: confidenceBar",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: fpsCounter",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: inferenceTime",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: cameraStatus",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Element: modelStatus",
+              "passed": false,
+              "critical": true,
+              "details": "Missing",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "Responsive Viewport",
+              "passed": true,
+              "critical": false,
+              "details": "Viewport meta tag present",
+              "timestamp": 1758377878801
+            },
+            {
+              "category": "ui",
+              "name": "CSS Animations",
+              "passed": false,
+              "critical": false,
+              "details": "No animations found",
+              "timestamp": 1758377878801
+            }
+          ]
+        },
+        "accessibility": {
+          "total": 5,
+          "passed": 1,
+          "failed": 4,
+          "results": [
+            {
+              "category": "accessibility",
+              "name": "ARIA Labels",
+              "passed": false,
+              "critical": false,
+              "details": "0 buttons with ARIA labels",
+              "timestamp": 1758377878802
+            },
+            {
+              "category": "accessibility",
+              "name": "Live Regions",
+              "passed": false,
+              "critical": false,
+              "details": "0 live regions found",
+              "timestamp": 1758377878802
+            },
+            {
+              "category": "accessibility",
+              "name": "Focusable Elements",
+              "passed": true,
+              "critical": false,
+              "details": "4 focusable elements",
+              "timestamp": 1758377878802
+            },
+            {
+              "category": "accessibility",
+              "name": "High Contrast Support",
+              "passed": false,
+              "critical": false,
+              "details": "No high contrast support",
+              "timestamp": 1758377878802
+            },
+            {
+              "category": "accessibility",
+              "name": "Reduced Motion Support",
+              "passed": false,
+              "critical": false,
+              "details": "No reduced motion support",
+              "timestamp": 1758377878802
+            }
+          ]
+        },
+        "integration": {
+          "total": 4,
+          "passed": 3,
+          "failed": 1,
+          "results": [
+            {
+              "category": "integration",
+              "name": "Global App Object",
+              "passed": false,
+              "critical": true,
+              "details": "App object missing",
+              "timestamp": 1758377878802
+            },
+            {
+              "category": "integration",
+              "name": "Error Handler",
+              "passed": true,
+              "critical": false,
+              "details": "Error handler available",
+              "timestamp": 1758377878802
+            },
+            {
+              "category": "integration",
+              "name": "Health Monitor",
+              "passed": true,
+              "critical": false,
+              "details": "Health monitor available",
+              "timestamp": 1758377878802
+            },
+            {
+              "category": "integration",
+              "name": "Event System",
+              "passed": true,
+              "critical": false,
+              "details": "Custom events working",
+              "timestamp": 1758377878802
+            }
+          ]
+        }
+      },
+      "recommendations": [
+        "Consider improving accessibility features for better user experience",
+        "Consider improving accessibility features for better user experience",
+        "Consider improving accessibility features for better user experience",
+        "Consider improving accessibility features for better user experience",
+        "Address critical failures before using the application",
+        "Consider addressing warnings for optimal experience"
+      ],
+      "status": "NEEDS_ATTENTION"
+    },
+    "model": {
+      "summary": {
+        "totalTests": 19,
+        "passedTests": 9,
+        "failedTests": 10,
+        "successRate": 47,
+        "overallAccuracy": 0
+      },
+      "categories": {
+        "Architecture": {
+          "total": 6,
+          "passed": 4,
+          "failed": 2,
+          "results": [
+            {
+              "category": "Architecture",
+              "test": "Layer Count",
+              "passed": true,
+              "details": "Model has 7 layers",
+              "timestamp": 1758377884032
+            },
+            {
+              "category": "Architecture",
+              "test": "Input Shape",
+              "passed": true,
+              "details": "Input shape: [122]",
+              "timestamp": 1758377884032
+            },
+            {
+              "category": "Architecture",
+              "test": "Output Shape",
+              "passed": true,
+              "details": "Output classes: 31, Expected: 31",
+              "timestamp": 1758377884032
+            },
+            {
+              "category": "Architecture",
+              "test": "ReLU Activation",
+              "passed": false,
+              "details": "No ReLU activation found",
+              "timestamp": 1758377884032
+            },
+            {
+              "category": "Architecture",
+              "test": "Softmax Output",
+              "passed": false,
+              "details": "No softmax output layer",
+              "timestamp": 1758377884032
+            },
+            {
+              "category": "Architecture",
+              "test": "Model Compilation",
+              "passed": true,
+              "details": "Model is compiled",
+              "timestamp": 1758377884032
+            }
+          ]
+        },
+        "Performance": {
+          "total": 3,
+          "passed": 1,
+          "failed": 2,
+          "results": [
+            {
+              "category": "Performance",
+              "test": "Average Inference Time",
+              "passed": true,
+              "details": "9.99ms",
+              "timestamp": 1758377885032
+            },
+            {
+              "category": "Performance",
+              "test": "Max Inference Time",
+              "passed": false,
+              "details": "854.50ms",
+              "timestamp": 1758377885032
+            },
+            {
+              "category": "Performance",
+              "test": "Inference Consistency",
+              "passed": false,
+              "details": "Variance: 853.30ms",
+              "timestamp": 1758377885033
+            }
+          ]
+        },
+        "Accuracy": {
+          "total": 2,
+          "passed": 1,
+          "failed": 1,
+          "results": [
+            {
+              "category": "Accuracy",
+              "test": "Overall Accuracy",
+              "passed": false,
+              "details": "0.0%",
+              "timestamp": 1758377885400
+            },
+            {
+              "category": "Accuracy",
+              "test": "Gesture Coverage",
+              "passed": true,
+              "details": "10/10 gestures tested",
+              "timestamp": 1758377885401
+            }
+          ]
+        },
+        "Edge Cases": {
+          "total": 5,
+          "passed": 3,
+          "failed": 2,
+          "results": [
+            {
+              "category": "Edge Cases",
+              "test": "Empty Landmarks",
+              "passed": true,
+              "details": "Handled correctly",
+              "timestamp": 1758377885403
+            },
+            {
+              "category": "Edge Cases",
+              "test": "Invalid Landmarks",
+              "passed": true,
+              "details": "Handled correctly",
+              "timestamp": 1758377885406
+            },
+            {
+              "category": "Edge Cases",
+              "test": "Partial Landmarks",
+              "passed": true,
+              "details": "Handled correctly",
+              "timestamp": 1758377885407
+            },
+            {
+              "category": "Edge Cases",
+              "test": "Out of Bounds Landmarks",
+              "passed": false,
+              "details": "Not handled properly",
+              "timestamp": 1758377885413
+            },
+            {
+              "category": "Edge Cases",
+              "test": "Very Low Confidence",
+              "passed": false,
+              "details": "Not handled properly",
+              "timestamp": 1758377885419
+            }
+          ]
+        },
+        "Temporal Consistency": {
+          "total": 3,
+          "passed": 0,
+          "failed": 3,
+          "results": [
+            {
+              "category": "Temporal Consistency",
+              "test": "Hello Consistency",
+              "passed": false,
+              "details": "NaN% consistent",
+              "timestamp": 1758377885438
+            },
+            {
+              "category": "Temporal Consistency",
+              "test": "Yes Consistency",
+              "passed": false,
+              "details": "NaN% consistent",
+              "timestamp": 1758377885455
+            },
+            {
+              "category": "Temporal Consistency",
+              "test": "No Consistency",
+              "passed": false,
+              "details": "NaN% consistent",
+              "timestamp": 1758377885472
+            }
+          ]
+        }
+      },
+      "metrics": {
+        "accuracy": 0,
+        "precision": {
+          "Hello": 0,
+          "Yes": 0,
+          "No": 0,
+          "Thank You": 0,
+          "Please": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "D": 0,
+          "E": 0
+        },
+        "recall": {
+          "Hello": 0,
+          "Yes": 0,
+          "No": 0,
+          "Thank You": 0,
+          "Please": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "D": 0,
+          "E": 0
+        },
+        "f1Score": {
+          "Hello": 0,
+          "Yes": 0,
+          "No": 0,
+          "Thank You": 0,
+          "Please": 0,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "D": 0,
+          "E": 0
+        },
+        "confusionMatrix": {},
+        "inferenceTime": [
+          854.5,
+          2.200000001117587,
+          1.599999999627471,
+          1.5,
+          1.5,
+          1.300000000745058,
+          1.5,
+          1.3999999985098839,
+          1.400000000372529,
+          1.400000000372529,
+          1.400000000372529,
+          1.299999998882413,
+          1.5,
+          1.700000001117587,
+          1.5,
+          1.599999999627471,
+          1.900000000372529,
+          1.199999999254942,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.5,
+          1.200000001117587,
+          1.299999998882413,
+          1.400000000372529,
+          1.300000000745058,
+          1.300000000745058,
+          1.3999999985098839,
+          1.400000000372529,
+          1.400000000372529,
+          1.400000000372529,
+          1.599999999627471,
+          1.400000000372529,
+          1.400000000372529,
+          1.3999999985098839,
+          1.5,
+          1.400000000372529,
+          1.400000000372529,
+          1.5,
+          1.5,
+          1.5,
+          1.400000000372529,
+          1.400000000372529,
+          1.3999999985098839,
+          1.400000000372529,
+          1.5,
+          1.400000000372529,
+          1.5,
+          1.400000000372529,
+          1.400000000372529,
+          1.3999999985098839,
+          1.5,
+          1.5,
+          1.300000000745058,
+          1.5,
+          1.699999999254942,
+          1.5,
+          1.400000000372529,
+          1.5,
+          1.400000000372529,
+          1.400000000372529,
+          1.400000000372529,
+          1.3999999985098839,
+          1.6000000014901161,
+          1.3999999985098839,
+          1.400000000372529,
+          1.599999999627471,
+          1.200000001117587,
+          1.5,
+          1.5,
+          1.5,
+          1.299999998882413,
+          1.400000000372529,
+          1.5,
+          1.300000000745058,
+          1.5,
+          1.599999999627471,
+          1.400000000372529,
+          1.5,
+          1.400000000372529,
+          1.299999998882413,
+          1.599999999627471,
+          1.5,
+          1.400000000372529,
+          1.599999999627471,
+          1.400000000372529,
+          1.400000000372529,
+          1.5,
+          1.5,
+          1.5,
+          1.400000000372529,
+          1.300000000745058,
+          1.5,
+          1.400000000372529,
+          1.5,
+          1.5,
+          1.699999999254942,
+          1.5,
+          1.5
+        ],
+        "memoryUsage": [
+          190020,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -731840,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -796008,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "recommendations": [
+        "Model accuracy is below 80% - consider retraining with more data",
+        "Model architecture issues detected - review layer configuration",
+        "Temporal consistency issues - consider improving smoothing algorithms",
+        "Overall validation success rate is below 90% - comprehensive model review recommended"
+      ],
+      "status": "NEEDS_IMPROVEMENT"
+    },
+    "health": {
+      "camera": {
+        "status": "unknown",
+        "message": "Video stream manager not available",
+        "timestamp": 1758377885474
+      },
+      "models": {
+        "status": "unknown",
+        "message": "Application not available",
+        "timestamp": 1758377885474
+      },
+      "performance": {
+        "status": "unknown",
+        "message": "Performance monitor not available",
+        "timestamp": 1758377885475
+      },
+      "memory": {
+        "status": "healthy",
+        "message": "Memory usage: 2% (40MB/2144MB)",
+        "timestamp": 1758377885475,
+        "details": {
+          "available": true,
+          "used": 40,
+          "total": 2144,
+          "percentage": 2
+        }
+      },
+      "network": {
+        "status": "healthy",
+        "message": "Network connection is good",
+        "timestamp": 1758377885475,
+        "details": {
+          "online": true,
+          "connection": null,
+          "effectiveType": "unknown",
+          "downlink": 0
+        }
+      },
+      "browser": {
+        "status": "healthy",
+        "message": "Browser fully compatible",
+        "timestamp": 1758377885480,
+        "details": {
+          "getUserMedia": true,
+          "webgl": true,
+          "webAssembly": true,
+          "serviceWorker": true,
+          "speechSynthesis": true,
+          "indexedDB": true
+        }
+      }
+    },
+    "performance": {
+      "duration": 30007,
+      "avgInferenceTime": 7.0590246636775476,
+      "maxMemoryUsage": 1.6193795560011222,
+      "errorCount": 0,
+      "samples": 1784
+    }
+  },
+  "recommendations": [
+    "Address critical system failures before deployment",
+    "Improve model accuracy through additional training"
+  ],
+  "systemInfo": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/139.0.0.0 Safari/537.36",
+    "url": "http://localhost:8080/comprehensive-test.html",
+    "timestamp": "2025-09-20T14:21:06.677Z"
+  }
+}

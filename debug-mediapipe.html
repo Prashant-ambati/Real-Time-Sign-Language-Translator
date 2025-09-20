@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaPipe Debug Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-center mb-8">MediaPipe Debug Test</h1>
+        
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Library Status</h2>
+            <div id="libraryStatus" class="space-y-2">
+                <div>Loading MediaPipe libraries...</div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Camera Test</h2>
+            <video id="videoElement" class="w-full h-auto rounded-lg mb-4" autoplay muted playsinline></video>
+            <canvas id="outputCanvas" class="w-full h-auto rounded-lg border"></canvas>
+            <div class="mt-4">
+                <button id="startCamera" class="bg-blue-500 text-white px-4 py-2 rounded mr-2">Start Camera</button>
+                <button id="testHands" class="bg-green-500 text-white px-4 py-2 rounded">Test Hand Detection</button>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Test Results</h2>
+            <div id="testResults" class="space-y-2">
+                <div>Waiting for tests...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <script>
+        const libraryStatus = document.getElementById('libraryStatus');
+        const testResults = document.getElementById('testResults');
+        const videoElement = document.getElementById('videoElement');
+        const outputCanvas = document.getElementById('outputCanvas');
+        const ctx = outputCanvas.getContext('2d');
+        
+        let hands = null;
+        let camera = null;
+        
+        // Check library loading
+        function checkLibraries() {
+            const status = [];
+            
+            if (typeof Camera !== 'undefined') {
+                status.push('<div class="text-green-600">✓ Camera Utils loaded</div>');
+            } else {
+                status.push('<div class="text-red-600">✗ Camera Utils not loaded</div>');
+            }
+            
+            if (typeof ControlUtils !== 'undefined') {
+                status.push('<div class="text-green-600">✓ Control Utils loaded</div>');
+            } else {
+                status.push('<div class="text-red-600">✗ Control Utils not loaded</div>');
+            }
+            
+            if (typeof DrawingUtils !== 'undefined') {
+                status.push('<div class="text-green-600">✓ Drawing Utils loaded</div>');
+            } else {
+                status.push('<div class="text-red-600">✗ Drawing Utils not loaded</div>');
+            }
+            
+            if (typeof Hands !== 'undefined') {
+                status.push('<div class="text-green-600">✓ Hands loaded</div>');
+            } else {
+                status.push('<div class="text-red-600">✗ Hands not loaded</div>');
+            }
+            
+            libraryStatus.innerHTML = status.join('');
+        }
+        
+        // Initialize MediaPipe Hands
+        async function initializeHands() {
+            try {
+                if (typeof Hands === 'undefined') {
+                    throw new Error('MediaPipe Hands library not loaded');
+                }
+                
+                hands = new Hands({
+                    locateFile: (file) => {
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                    }
+                });
+                
+                hands.setOptions({
+                    maxNumHands: 2,
+                    modelComplexity: 1,
+                    minDetectionConfidence: 0.5,
+                    minTrackingConfidence: 0.5
+                });
+                
+                hands.onResults(onHandsResults);
+                
+                testResults.innerHTML += '<div class="text-green-600">✓ MediaPipe Hands initialized successfully</div>';
+                return true;
+            } catch (error) {
+                testResults.innerHTML += `<div class="text-red-600">✗ MediaPipe Hands initialization failed: ${error.message}</div>`;
+                return false;
+            }
+        }
+        
+        // Handle hand detection results
+        function onHandsResults(results) {
+            ctx.save();
+            ctx.clearRect(0, 0, outputCanvas.width, outputCanvas.height);
+            
+            if (results.multiHandLandmarks) {
+                for (let i = 0; i < results.multiHandLandmarks.length; i++) {
+                    const landmarks = results.multiHandLandmarks[i];
+                    const handedness = results.multiHandedness[i];
+                    
+                    // Draw hand landmarks
+                    DrawingUtils.drawConnectors(ctx, landmarks, Hands.HAND_CONNECTIONS, {color: '#00FF00', lineWidth: 2});
+                    DrawingUtils.drawLandmarks(ctx, landmarks, {color: '#FF0000', lineWidth: 2, radius: 3});
+                    
+                    // Test gesture recognition
+                    const gesture = detectSimpleGesture(landmarks);
+                    testResults.innerHTML += `<div class="text-blue-600">Detected gesture: ${gesture.gesture} (confidence: ${gesture.confidence.toFixed(2)})</div>`;
+                }
+            }
+            
+            ctx.restore();
+        }
+        
+        // Simple gesture detection
+        function detectSimpleGesture(landmarks) {
+            if (!landmarks || landmarks.length < 21) {
+                return { gesture: 'Unknown', confidence: 0 };
+            }
+            
+            // Get key landmarks
+            const thumbTip = landmarks[4];
+            const indexTip = landmarks[8];
+            const middleTip = landmarks[12];
+            const ringTip = landmarks[16];
+            const pinkyTip = landmarks[20];
+            const wrist = landmarks[0];
+            
+            // Calculate finger extensions
+            const thumbUp = thumbTip.y < landmarks[2].y;
+            const indexUp = indexTip.y < landmarks[5].y;
+            const middleUp = middleTip.y < landmarks[9].y;
+            const ringUp = ringTip.y < landmarks[13].y;
+            const pinkyUp = pinkyTip.y < landmarks[17].y;
+            
+            // Count extended fingers
+            const extendedFingers = [thumbUp, indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+            
+            // Simple gesture classification
+            if (extendedFingers === 0) {
+                return { gesture: 'Fist', confidence: 0.8 };
+            } else if (extendedFingers === 1 && indexUp) {
+                return { gesture: 'Point', confidence: 0.7 };
+            } else if (extendedFingers === 2 && indexUp && middleUp) {
+                return { gesture: 'Peace', confidence: 0.8 };
+            } else if (extendedFingers === 5) {
+                return { gesture: 'Open Hand', confidence: 0.9 };
+            } else if (extendedFingers === 3 && indexUp && middleUp && ringUp) {
+                return { gesture: 'Three', confidence: 0.7 };
+            } else if (extendedFingers === 4 && !thumbUp) {
+                return { gesture: 'Four', confidence: 0.8 };
+            } else {
+                return { gesture: 'Unknown', confidence: 0.3 };
+            }
+        }
+        
+        // Start camera
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 }
+                });
+                
+                videoElement.srcObject = stream;
+                outputCanvas.width = 640;
+                outputCanvas.height = 480;
+                
+                testResults.innerHTML += '<div class="text-green-600">✓ Camera started successfully</div>';
+                
+                // Initialize camera for MediaPipe
+                camera = new Camera(videoElement, {
+                    onFrame: async () => {
+                        if (hands) {
+                            await hands.send({image: videoElement});
+                        }
+                    },
+                    width: 640,
+                    height: 480
+                });
+                
+                camera.start();
+                testResults.innerHTML += '<div class="text-green-600">✓ MediaPipe camera started</div>';
+                
+            } catch (error) {
+                testResults.innerHTML += `<div class="text-red-600">✗ Camera error: ${error.message}</div>`;
+            }
+        }
+        
+        // Event listeners
+        document.getElementById('startCamera').addEventListener('click', startCamera);
+        document.getElementById('testHands').addEventListener('click', async () => {
+            const success = await initializeHands();
+            if (success) {
+                testResults.innerHTML += '<div class="text-green-600">✓ Hand detection test completed</div>';
+            }
+        });
+        
+        // Check libraries on load
+        window.addEventListener('load', () => {
+            setTimeout(checkLibraries, 1000);
+        });
+    </script>
+</body>
+</html>

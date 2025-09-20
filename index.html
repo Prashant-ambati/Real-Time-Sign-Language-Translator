@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Real-time browser-based sign language translator using computer vision and machine learning">
+    <meta name="keywords"
+        content="sign language, ASL, translator, accessibility, computer vision, machine learning, real-time">
+    <meta name="author" content="Sign Language Translator">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://your-domain.com/">
+    <meta property="og:title" content="Sign Language Translator - Real-time ASL Recognition">
+    <meta property="og:description"
+        content="Browser-based real-time sign language translator using AI and computer vision. Works offline with webcam input.">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://your-domain.com/">
+    <meta property="twitter:title" content="Sign Language Translator - Real-time ASL Recognition">
+    <meta property="twitter:description"
+        content="Browser-based real-time sign language translator using AI and computer vision. Works offline with webcam input.">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤟</text></svg>">
+
+    <title>Sign Language Translator - Real-time ASL Recognition</title>
+
+    <!-- Tailwind CSS for responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+
+    <style>
+        /* Custom styles for accessibility and performance */
+        .video-container {
+            position: relative;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .gesture-display {
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .confidence-bar {
+            transition: width 0.3s ease, background-color 0.3s ease;
+            border-radius: 4px;
+        }
+
+        /* Enhanced button styles */
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+        }
+
+        /* Card enhancements */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Status indicators */
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #059669;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-inactive {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-loading {
+            background: rgba(245, 158, 11, 0.1);
+            color: #d97706;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        /* Animations */
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-in-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .fade-in-scale {
+            animation: fadeInScale 0.5s ease-out;
+        }
+
+        /* Performance metrics styling */
+        .metric-good {
+            color: #059669;
+        }
+
+        .metric-warning {
+            color: #d97706;
+        }
+
+        .metric-critical {
+            color: #dc2626;
+        }
+
+        /* Confidence visualization */
+        .confidence-container {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 8px;
+            padding: 8px;
+            margin: 8px 0;
+        }
+
+        .confidence-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        /* High contrast mode support */
+        @media (prefers-contrast: high) {
+            .bg-gray-100 {
+                background-color: #ffffff;
+            }
+
+            .bg-gray-800 {
+                background-color: #000000;
+            }
+
+            .text-gray-600 {
+                color: #000000;
+            }
+        }
+
+        /* Reduced motion support */
+        @media (prefers-reduced-motion: reduce) {
+            .confidence-bar {
+                transition: none;
+            }
+        }
+
+        /* Mobile and touch optimizations */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            .gesture-display {
+                font-size: 2rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+
+            button {
+                min-height: 44px;
+                min-width: 44px;
+                padding: 12px 16px;
+                font-size: 16px;
+            }
+
+            input[type="checkbox"] {
+                min-height: 20px;
+                min-width: 20px;
+            }
+
+            .video-container {
+                margin-bottom: 1rem;
+            }
+
+            video {
+                width: 100%;
+                height: auto;
+                max-height: 50vh;
+            }
+        }
+
+        /* Portrait orientation */
+        @media (orientation: portrait) and (max-width: 768px) {
+            .gesture-display {
+                font-size: 1.5rem;
+                margin-bottom: 0.5rem;
+            }
+
+            .grid {
+                gap: 0.75rem;
+            }
+
+            .bg-white {
+                padding: 1rem;
+            }
+        }
+
+        /* Touch-friendly interactions */
+        @media (hover: none) and (pointer: coarse) {
+            button:hover {
+                background-color: initial;
+            }
+
+            button:active {
+                transform: scale(0.98);
+            }
+
+            .confidence-bar {
+                height: 8px;
+            }
+        }
+
+        /* Large touch targets */
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+
+        /* Prevent zoom on input focus (iOS) */
+        input,
+        select,
+        textarea {
+            font-size: 16px;
+        }
+
+        /* Safe area support for notched devices */
+        @supports (padding: max(0px)) {
+            .container {
+                padding-left: max(1rem, env(safe-area-inset-left));
+                padding-right: max(1rem, env(safe-area-inset-right));
+                padding-top: max(1rem, env(safe-area-inset-top));
+                padding-bottom: max(1rem, env(safe-area-inset-bottom));
+            }
+        }
+
+        /* Loading animation */
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Fade in animation */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Performance optimizations */
+        .video-container {
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .gesture-display {
+            will-change: contents;
+        }
+
+        /* Print styles */
+        @media print {
+
+            .video-container,
+            .controls,
+            .settings {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <div class="flex items-center justify-center mb-4">
+                <div class="text-6xl mr-4">🤟</div>
+                <div>
+                    <h1 class="text-4xl font-bold text-gray-800 mb-2">Sign Language Translator</h1>
+                    <p class="text-gray-600">Real-time gesture recognition in your browser</p>
+                </div>
+            </div>
+            <div class="text-sm text-gray-500 mt-4">
+                Built by <a href="https://prashantambati.xyz" target="_blank" rel="noopener noreferrer"
+                    class="text-blue-600 hover:text-blue-800 underline">Prashant Ambati</a>
+            </div>
+        </header>
+
+        <!-- Main Application Area -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Video Feed Section -->
+            <div class="lg:col-span-2">
+                <div class="card rounded-xl shadow-xl p-6 slide-in-up">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-xl font-semibold text-gray-800">Camera Feed</h2>
+                        <div class="flex space-x-2">
+                            <span id="cameraStatusIndicator" class="status-indicator status-inactive">
+                                <span class="w-2 h-2 bg-current rounded-full mr-2"></span>
+                                Camera Inactive
+                            </span>
+                            <span id="modelStatusIndicator" class="status-indicator status-loading">
+                                <span class="w-2 h-2 bg-current rounded-full mr-2 pulse"></span>
+                                Loading Models
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="video-container mb-6">
+                        <video id="videoElement" class="w-full h-auto rounded-lg" autoplay muted playsinline></video>
+                        <canvas id="outputCanvas"
+                            class="absolute top-0 left-0 w-full h-full pointer-events-none rounded-lg"></canvas>
+
+                        <!-- Overlay for when camera is not active -->
+                        <div id="cameraOverlay"
+                            class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-purple-600 to-blue-600 rounded-lg">
+                            <div class="text-center text-white">
+                                <div class="text-6xl mb-4">📹</div>
+                                <h3 class="text-xl font-semibold mb-2">Camera Ready</h3>
+                                <p class="text-purple-100">Click "Start Camera" to begin gesture recognition</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Camera Controls -->
+                    <div class="flex justify-center space-x-4">
+                        <button id="startButton"
+                            class="btn-primary touch-target text-white px-8 py-3 rounded-xl font-medium flex items-center space-x-2"
+                            aria-label="Start camera">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                                </path>
+                            </svg>
+                            <span>Start Camera</span>
+                        </button>
+                        <button id="stopButton"
+                            class="btn-secondary touch-target text-white px-8 py-3 rounded-xl font-medium flex items-center space-x-2"
+                            disabled aria-label="Stop camera">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9 9l6 6m0-6l-6 6"></path>
+                            </svg>
+                            <span>Stop Camera</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Output and Controls Section -->
+            <div class="space-y-6">
+                <!-- Gesture Output -->
+                <div class="card rounded-xl shadow-xl p-6 fade-in-scale">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <span class="text-2xl mr-2">🤲</span>
+                        Recognized Gesture
+                    </h2>
+                    <div class="text-center">
+                        <div id="gestureText"
+                            class="gesture-display text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600 mb-3"
+                            aria-live="polite">
+                            Ready
+                        </div>
+                        <div class="confidence-container">
+                            <div class="confidence-label">Confidence Level</div>
+                            <div id="confidenceScore" class="text-lg font-semibold text-gray-700 mb-2">
+                                --
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                                <div id="confidenceBar"
+                                    class="confidence-bar bg-gradient-to-r from-green-400 to-blue-500 h-3 rounded-full"
+                                    style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Panel -->
+                <div class="card rounded-xl shadow-xl p-6 fade-in-scale">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <span class="text-2xl mr-2">⚙️</span>
+                        Settings
+                    </h2>
+                    <div class="space-y-6">
+                        <!-- Speech Toggle -->
+                        <div
+                            class="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
+                            <div>
+                                <label for="speechToggle" class="text-gray-800 font-medium">Speech Output</label>
+                                <p class="text-sm text-gray-600">Enable audio pronunciation</p>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="speechToggle" class="sr-only peer"
+                                    aria-describedby="speechHelp">
+                                <div
+                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600">
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- System Status -->
+                        <div class="space-y-3">
+                            <h3 class="font-medium text-gray-800">System Status</h3>
+                            <div class="space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600">Camera</span>
+                                    <span id="cameraStatus" class="status-indicator status-inactive">Inactive</span>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span class="text-gray-600">AI Models</span>
+                                    <span id="modelStatus" class="status-indicator status-loading">Loading...</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="card rounded-xl shadow-xl p-6 fade-in-scale">
+                    <h2 class="text-xl font-semibold mb-4 flex items-center">
+                        <span class="text-2xl mr-2">📊</span>
+                        Performance
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-600 font-medium">Frame Rate</span>
+                            <span id="fpsCounter" class="font-bold text-lg">--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-600 font-medium">Processing Time</span>
+                            <span id="inferenceTime" class="font-bold text-lg">--</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-600 font-medium">Memory Usage</span>
+                            <span id="memoryUsage" class="font-bold text-lg">--</span>
+                        </div>
+                        <button id="showDetailedMetrics"
+                            class="w-full text-blue-600 hover:text-blue-800 text-sm font-medium py-2 px-4 rounded-lg border border-blue-200 hover:bg-blue-50 transition-colors mb-2"></button>
+                        Show Detailed Metrics
+                        </button>
+                        <button id="validateModel"
+                            class="w-full text-purple-600 hover:text-purple-800 text-sm font-medium py-2 px-4 rounded-lg border border-purple-200 hover:bg-purple-50 transition-colors">
+                            Validate AI Model
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Display -->
+        <div id="errorContainer" class="fixed top-4 right-4 max-w-md hidden z-50" role="alert" aria-live="assertive">
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded-lg shadow-lg">
+                <div class="flex">
+                    <div class="flex-1">
+                        <strong class="font-bold">Error: </strong>
+                        <span id="errorMessage"></span>
+                    </div>
+                    <button id="closeError" class="ml-4 text-red-700 hover:text-red-900 text-xl"
+                        aria-label="Close error message">
+                        ×
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-16 py-8 border-t border-gray-200">
+            <div class="text-center space-y-4">
+                <div class="flex justify-center items-center space-x-6 text-sm text-gray-600">
+                    <a href="https://github.com/prashantambat/sign-language-translator" target="_blank"
+                        rel="noopener noreferrer"
+                        class="hover:text-blue-600 transition-colors flex items-center space-x-1">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+                        </svg>
+                        <span>Source Code</span>
+                    </a>
+                    <a href="https://prashantambati.xyz" target="_blank" rel="noopener noreferrer"
+                        class="hover:text-blue-600 transition-colors flex items-center space-x-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9v-9m0-9v9"></path>
+                        </svg>
+                        <span>Portfolio</span>
+                    </a>
+                    <a href="mailto:contact@prashantambati.xyz"
+                        class="hover:text-blue-600 transition-colors flex items-center space-x-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                        <span>Contact</span>
+                    </a>
+                </div>
+                <div class="text-xs text-gray-500">
+                    <p>Built with ❤️ using MediaPipe, TensorFlow.js, and modern web technologies</p>
+                    <p class="mt-1">© 2024 Prashant Ambati. Open source project for accessibility and education.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Service Worker Registration -->
+    <script>
+        // Register service worker for offline functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registered successfully:', registration.scope);
+
+                        // Listen for updates
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    // New version available
+                                    console.log('New version available! Please refresh the page.');
+                                }
+                            });
+                        });
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+
+    <!-- Application Scripts -->
+    <script src="js/error-handler.js"></script>
+    <script src="js/health-monitor.js"></script>
+    <script src="js/system-tester.js"></script>
+    <script src="js/model-validator.js"></script>
+    <script src="js/video-stream-manager.js"></script>
+    <script src="js/hand-detection-engine.js"></script>
+    <script src="js/feature-processor.js"></script>
+    <script src="js/gesture-classifier.js"></script>
+    <script src="js/output-manager.js"></script>
+    <script src="js/performance-monitor.js"></script>
+    <script src="js/ui-controller.js"></script>
+    <script src="js/offline-manager.js"></script>
+    <script src="js/accessibility-manager.js"></script>
+    <script src="js/mobile-manager.js"></script>
+    <script src="js/app.js"></script>
+    
+    <!-- Direct Gesture Recognition Integration -->
+    <script>
+        // Enhanced gesture recognition that works with existing app
+        class DirectGestureRecognizer {
+            constructor() {
+                this.hands = null;
+                this.camera = null;
+                this.isInitialized = false;
+                this.isRunning = false;
+                this.videoElement = document.getElementById('videoElement');
+                this.outputCanvas = document.getElementById('outputCanvas');
+                this.gestureText = document.getElementById('gestureText');
+                this.confidenceScore = document.getElementById('confidenceScore');
+                this.confidenceBar = document.getElementById('confidenceBar');
+            }
+            
+            async initialize() {
+                try {
+                    console.log('Initializing Direct Gesture Recognizer...');
+                    
+                    // Wait for MediaPipe to be available
+                    let attempts = 0;
+                    while (attempts < 50) {
+                        if (typeof Hands !== 'undefined') {
+                            break;
+                        }
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                        attempts++;
+                    }
+                    
+                    if (typeof Hands === 'undefined') {
+                        throw new Error('MediaPipe Hands library not loaded');
+                    }
+                    
+                    this.hands = new Hands({
+                        locateFile: (file) => {
+                            return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                        }
+                    });
+                    
+                    this.hands.setOptions({
+                        maxNumHands: 1,
+                        modelComplexity: 1,
+                        minDetectionConfidence: 0.5,
+                        minTrackingConfidence: 0.5
+                    });
+                    
+                    this.hands.onResults(this.onResults.bind(this));
+                    
+                    this.isInitialized = true;
+                    console.log('Direct Gesture Recognizer initialized successfully');
+                    return true;
+                } catch (error) {
+                    console.error('Direct Gesture Recognizer initialization failed:', error);
+                    return false;
+                }
+            }
+            
+            onResults(results) {
+                const canvas = this.outputCanvas;
+                if (!canvas) return;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.save();
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                    const landmarks = results.multiHandLandmarks[0];
+                    const handedness = results.multiHandedness[0];
+                    
+                    // Draw hand landmarks
+                    DrawingUtils.drawConnectors(ctx, landmarks, Hands.HAND_CONNECTIONS, {color: '#00FF00', lineWidth: 2});
+                    DrawingUtils.drawLandmarks(ctx, landmarks, {color: '#FF0000', lineWidth: 2, radius: 3});
+                    
+                    // Detect gesture
+                    const gesture = this.detectGesture(landmarks);
+                    
+                    // Update UI
+                    if (this.gestureText) {
+                        this.gestureText.textContent = gesture.gesture;
+                    }
+                    if (this.confidenceScore) {
+                        this.confidenceScore.textContent = `${(gesture.confidence * 100).toFixed(1)}%`;
+                    }
+                    if (this.confidenceBar) {
+                        this.confidenceBar.style.width = `${gesture.confidence * 100}%`;
+                    }
+                } else {
+                    // No hands detected
+                    if (this.gestureText) {
+                        this.gestureText.textContent = 'No Hand';
+                    }
+                    if (this.confidenceScore) {
+                        this.confidenceScore.textContent = '0%';
+                    }
+                    if (this.confidenceBar) {
+                        this.confidenceBar.style.width = '0%';
+                    }
+                }
+                
+                ctx.restore();
+            }
+            
+            detectGesture(landmarks) {
+                if (!landmarks || landmarks.length < 21) {
+                    return { gesture: 'Unknown', confidence: 0 };
+                }
+                
+                // Get key landmarks
+                const thumbTip = landmarks[4];
+                const indexTip = landmarks[8];
+                const middleTip = landmarks[12];
+                const ringTip = landmarks[16];
+                const pinkyTip = landmarks[20];
+                
+                // Calculate finger extensions
+                const thumbUp = thumbTip.y < landmarks[2].y;
+                const indexUp = indexTip.y < landmarks[5].y;
+                const middleUp = middleTip.y < landmarks[9].y;
+                const ringUp = ringTip.y < landmarks[13].y;
+                const pinkyUp = pinkyTip.y < landmarks[17].y;
+                
+                // Count extended fingers
+                const extendedFingers = [thumbUp, indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+                
+                // Simple gesture classification
+                if (extendedFingers === 0) {
+                    return { gesture: 'Fist', confidence: 0.9 };
+                } else if (extendedFingers === 1 && indexUp) {
+                    return { gesture: 'Point', confidence: 0.8 };
+                } else if (extendedFingers === 2 && indexUp && middleUp) {
+                    return { gesture: 'Peace', confidence: 0.8 };
+                } else if (extendedFingers === 3 && indexUp && middleUp && ringUp) {
+                    return { gesture: 'Three', confidence: 0.7 };
+                } else if (extendedFingers === 4 && !thumbUp) {
+                    return { gesture: 'Four', confidence: 0.8 };
+                } else if (extendedFingers === 5) {
+                    return { gesture: 'Open Hand', confidence: 0.9 };
+                } else if (thumbUp && indexUp && !middleUp && !ringUp && !pinkyUp) {
+                    return { gesture: 'Gun', confidence: 0.7 };
+                } else {
+                    return { gesture: 'Unknown', confidence: 0.3 };
+                }
+            }
+            
+            async startCamera() {
+                try {
+                    if (!this.isInitialized) {
+                        const success = await this.initialize();
+                        if (!success) {
+                            throw new Error('Failed to initialize gesture recognizer');
+                        }
+                    }
+                    
+                    const stream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: 640, height: 480 }
+                    });
+                    
+                    this.videoElement.srcObject = stream;
+                    this.outputCanvas.width = 640;
+                    this.outputCanvas.height = 480;
+                    
+                    // Initialize camera for MediaPipe
+                    this.camera = new Camera(this.videoElement, {
+                        onFrame: async () => {
+                            if (this.hands && this.isRunning) {
+                                await this.hands.send({image: this.videoElement});
+                            }
+                        },
+                        width: 640,
+                        height: 480
+                    });
+                    
+                    this.camera.start();
+                    this.isRunning = true;
+                    console.log('Direct gesture recognition camera started');
+                    
+                } catch (error) {
+                    console.error('Failed to start direct gesture recognition camera:', error);
+                }
+            }
+            
+            stopCamera() {
+                if (this.camera) {
+                    this.camera.stop();
+                    this.camera = null;
+                }
+                
+                if (this.videoElement && this.videoElement.srcObject) {
+                    this.videoElement.srcObject.getTracks().forEach(track => track.stop());
+                    this.videoElement.srcObject = null;
+                }
+                
+                this.isRunning = false;
+                console.log('Direct gesture recognition camera stopped');
+            }
+        }
+        
+        // Create global instance
+        window.directGestureRecognizer = new DirectGestureRecognizer();
+        
+        // Override the start button to use direct recognition
+        document.addEventListener('DOMContentLoaded', () => {
+            const startButton = document.getElementById('startButton');
+            const stopButton = document.getElementById('stopButton');
+            
+            if (startButton) {
+                startButton.addEventListener('click', () => {
+                    window.directGestureRecognizer.startCamera();
+                });
+            }
+            
+            if (stopButton) {
+                stopButton.addEventListener('click', () => {
+                    window.directGestureRecognizer.stopCamera();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Monitor Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .test-section {
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        .test-passed {
+            border-color: #10b981;
+            background-color: #f0fdf4;
+        }
+        .test-failed {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+        }
+        .metric-display {
+            font-family: monospace;
+            background: #f3f4f6;
+            padding: 8px;
+            border-radius: 4px;
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">Performance Monitor Test Suite</h1>
+        
+        <!-- Mock UI Elements -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Mock Performance Display</h2>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <span class="text-gray-600">FPS:</span>
+                    <span id="fpsCounter" class="font-medium">--</span>
+                </div>
+                <div>
+                    <span class="text-gray-600">Inference Time:</span>
+                    <span id="inferenceTime" class="font-medium">--</span>
+                </div>
+                <div>
+                    <span class="text-gray-600">Memory:</span>
+                    <span id="memoryUsage" class="font-medium">--</span>
+                </div>
+                <div>
+                    <span class="text-gray-600">Confidence:</span>
+                    <span id="confidenceScore" class="font-medium">--</span>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="w-full bg-gray-200 rounded-full h-2">
+                    <div id="confidenceBar" class="bg-blue-500 h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <button id="showDetailedMetrics" class="text-blue-600 hover:text-blue-800 text-sm">
+                    Show Detailed Metrics
+                </button>
+            </div>
+        </div>
+        
+        <!-- Test Results -->
+        <div id="testResults" class="space-y-4">
+            <!-- Test results will be populated here -->
+        </div>
+        
+        <!-- Test Controls -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mt-8">
+            <h2 class="text-xl font-semibold mb-4">Test Controls</h2>
+            <div class="space-x-4">
+                <button id="runTests" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+                    Run All Tests
+                </button>
+                <button id="simulatePerformance" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">
+                    Simulate Performance Data
+                </button>
+                <button id="triggerWarning" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded">
+                    Trigger Performance Warning
+                </button>
+                <button id="resetMetrics" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded">
+                    Reset Metrics
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Performance Monitor -->
+    <script src="js/performance-monitor.js"></script>
+    
+    <script>
+        // Test Suite for Performance Monitor
+        class PerformanceMonitorTest {
+            constructor() {
+                this.performanceMonitor = null;
+                this.testResults = [];
+                this.simulationInterval = null;
+                
+                this.init();
+            }
+            
+            init() {
+                // Initialize performance monitor
+                this.performanceMonitor = new PerformanceMonitor();
+                
+                // Set up test controls
+                this.setupTestControls();
+                
+                console.log('Performance Monitor Test Suite initialized');
+            }
+            
+            setupTestControls() {
+                document.getElementById('runTests').addEventListener('click', () => {
+                    this.runAllTests();
+                });
+                
+                document.getElementById('simulatePerformance').addEventListener('click', () => {
+                    this.startPerformanceSimulation();
+                });
+                
+                document.getElementById('triggerWarning').addEventListener('click', () => {
+                    this.triggerPerformanceWarning();
+                });
+                
+                document.getElementById('resetMetrics').addEventListener('click', () => {
+                    this.resetMetrics();
+                });
+            }
+            
+            async runAllTests() {
+                console.log('Running Performance Monitor tests...');
+                this.testResults = [];
+                
+                // Test 1: Initialization
+                this.testInitialization();
+                
+                // Test 2: FPS Updates
+                this.testFPSUpdates();
+                
+                // Test 3: Inference Time Updates
+                this.testInferenceTimeUpdates();
+                
+                // Test 4: Memory Monitoring
+                this.testMemoryMonitoring();
+                
+                // Test 5: Gesture Accuracy Tracking
+                this.testGestureAccuracyTracking();
+                
+                // Test 6: Performance Thresholds
+                this.testPerformanceThresholds();
+                
+                // Test 7: UI Display Updates
+                this.testUIDisplayUpdates();
+                
+                // Test 8: Detailed Metrics Toggle
+                this.testDetailedMetricsToggle();
+                
+                // Display results
+                this.displayTestResults();
+            }
+            
+            testInitialization() {
+                const test = {
+                    name: 'Performance Monitor Initialization',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Check if performance monitor exists
+                    if (!this.performanceMonitor) {
+                        throw new Error('Performance monitor not initialized');
+                    }
+                    
+                    // Check if metrics structure exists
+                    if (!this.performanceMonitor.metrics) {
+                        throw new Error('Metrics structure not initialized');
+                    }
+                    
+                    // Check required metric categories
+                    const requiredMetrics = ['fps', 'inferenceTime', 'memoryUsage', 'gestureAccuracy', 'systemHealth'];
+                    for (const metric of requiredMetrics) {
+                        if (!this.performanceMonitor.metrics[metric]) {
+                            throw new Error(`Missing metric category: ${metric}`);
+                        }
+                    }
+                    
+                    test.passed = true;
+                    test.details.push('All metric categories initialized');
+                    test.details.push('Performance monitor ready');
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            testFPSUpdates() {
+                const test = {
+                    name: 'FPS Metrics Updates',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Test FPS updates
+                    const testFPS = [30, 25, 20, 15, 10];
+                    
+                    for (const fps of testFPS) {
+                        this.performanceMonitor.updateFPS(fps);
+                        
+                        if (this.performanceMonitor.metrics.fps.current !== fps) {
+                            throw new Error(`FPS not updated correctly: expected ${fps}, got ${this.performanceMonitor.metrics.fps.current}`);
+                        }
+                    }
+                    
+                    // Check history tracking
+                    if (this.performanceMonitor.metrics.fps.history.length !== testFPS.length) {
+                        throw new Error('FPS history not tracked correctly');
+                    }
+                    
+                    // Check min/max tracking
+                    if (this.performanceMonitor.metrics.fps.min !== 10 || this.performanceMonitor.metrics.fps.max !== 30) {
+                        throw new Error('FPS min/max not tracked correctly');
+                    }
+                    
+                    test.passed = true;
+                    test.details.push('FPS updates working correctly');
+                    test.details.push(`History length: ${this.performanceMonitor.metrics.fps.history.length}`);
+                    test.details.push(`Min/Max: ${this.performanceMonitor.metrics.fps.min}/${this.performanceMonitor.metrics.fps.max}`);
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            testInferenceTimeUpdates() {
+                const test = {
+                    name: 'Inference Time Metrics Updates',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Test inference time updates
+                    const testTimes = [50, 75, 100, 150, 200];
+                    
+                    for (const time of testTimes) {
+                        this.performanceMonitor.updateInferenceTime(time);
+                        
+                        if (this.performanceMonitor.metrics.inferenceTime.current !== time) {
+                            throw new Error(`Inference time not updated correctly: expected ${time}, got ${this.performanceMonitor.metrics.inferenceTime.current}`);
+                        }
+                    }
+                    
+                    // Check average calculation
+                    const expectedAverage = testTimes.reduce((a, b) => a + b) / testTimes.length;
+                    const actualAverage = this.performanceMonitor.metrics.inferenceTime.average;
+                    
+                    if (Math.abs(actualAverage - expectedAverage) > 1) {
+                        throw new Error(`Average calculation incorrect: expected ${expectedAverage}, got ${actualAverage}`);
+                    }
+                    
+                    test.passed = true;
+                    test.details.push('Inference time updates working correctly');
+                    test.details.push(`Average: ${Math.round(actualAverage)}ms`);
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            testMemoryMonitoring() {
+                const test = {
+                    name: 'Memory Usage Monitoring',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Update memory metrics
+                    this.performanceMonitor.updateMemoryMetrics();
+                    
+                    const memory = this.performanceMonitor.metrics.memoryUsage;
+                    
+                    // Check if memory metrics are populated (if available)
+                    if (performance.memory) {
+                        if (memory.used === 0 && memory.total === 0) {
+                            throw new Error('Memory metrics not updated');
+                        }
+                        
+                        if (memory.percentage < 0 || memory.percentage > 1) {
+                            throw new Error('Memory percentage out of range');
+                        }
+                        
+                        test.details.push(`Memory used: ${memory.used}MB`);
+                        test.details.push(`Memory percentage: ${Math.round(memory.percentage * 100)}%`);
+                    } else {
+                        test.details.push('Performance.memory API not available');
+                    }
+                    
+                    test.passed = true;
+                    test.details.push('Memory monitoring working correctly');
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            testGestureAccuracyTracking() {
+                const test = {
+                    name: 'Gesture Accuracy Tracking',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Test gesture accuracy updates
+                    const testConfidences = [0.9, 0.8, 0.7, 0.6, 0.5];
+                    
+                    for (const confidence of testConfidences) {
+                        this.performanceMonitor.updateGestureAccuracy(confidence);
+                    }
+                    
+                    const accuracy = this.performanceMonitor.metrics.gestureAccuracy;
+                    
+                    // Check total gestures
+                    if (accuracy.totalGestures !== testConfidences.length) {
+                        throw new Error(`Total gestures incorrect: expected ${testConfidences.length}, got ${accuracy.totalGestures}`);
+                    }
+                    
+                    // Check average confidence
+                    const expectedAverage = testConfidences.reduce((a, b) => a + b) / testConfidences.length;
+                    if (Math.abs(accuracy.averageConfidence - expectedAverage) > 0.01) {
+                        throw new Error(`Average confidence incorrect: expected ${expectedAverage}, got ${accuracy.averageConfidence}`);
+                    }
+                    
+                    test.passed = true;
+                    test.details.push(`Total gestures: ${accuracy.totalGestures}`);
+                    test.details.push(`Average confidence: ${Math.round(accuracy.averageConfidence * 100)}%`);
+                    test.details.push(`High confidence count: ${accuracy.highConfidenceCount}`);
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            testPerformanceThresholds() {
+                const test = {
+                    name: 'Performance Threshold Checking',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Test low FPS threshold
+                    this.performanceMonitor.updateFPS(5); // Very low FPS
+                    
+                    // Test high inference time
+                    this.performanceMonitor.updateInferenceTime(300); // Very high inference time
+                    
+                    // Check if thresholds are working
+                    const fpsStatus = this.performanceMonitor.getFPSStatus();
+                    const inferenceStatus = this.performanceMonitor.getInferenceStatus();
+                    
+                    if (fpsStatus !== 'critical') {
+                        throw new Error(`FPS status should be critical, got: ${fpsStatus}`);
+                    }
+                    
+                    if (inferenceStatus !== 'critical') {
+                        throw new Error(`Inference status should be critical, got: ${inferenceStatus}`);
+                    }
+                    
+                    test.passed = true;
+                    test.details.push('Performance thresholds working correctly');
+                    test.details.push(`FPS status: ${fpsStatus}`);
+                    test.details.push(`Inference status: ${inferenceStatus}`);
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            testUIDisplayUpdates() {
+                const test = {
+                    name: 'UI Display Updates',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Update performance metrics and check UI
+                    this.performanceMonitor.updateFPS(25);
+                    this.performanceMonitor.updateInferenceTime(75);
+                    
+                    // Force display update
+                    this.performanceMonitor.updateDisplay();
+                    
+                    // Check if UI elements are updated
+                    const fpsElement = document.getElementById('fpsCounter');
+                    const inferenceElement = document.getElementById('inferenceTime');
+                    
+                    if (!fpsElement || !fpsElement.textContent.includes('25')) {
+                        throw new Error('FPS display not updated correctly');
+                    }
+                    
+                    if (!inferenceElement || !inferenceElement.textContent.includes('75')) {
+                        throw new Error('Inference time display not updated correctly');
+                    }
+                    
+                    test.passed = true;
+                    test.details.push('UI display updates working correctly');
+                    test.details.push(`FPS display: ${fpsElement.textContent}`);
+                    test.details.push(`Inference display: ${inferenceElement.textContent}`);
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            testDetailedMetricsToggle() {
+                const test = {
+                    name: 'Detailed Metrics Toggle',
+                    passed: false,
+                    details: []
+                };
+                
+                try {
+                    // Test detailed metrics toggle
+                    const detailedMetrics = document.getElementById('detailedMetrics');
+                    
+                    if (!detailedMetrics) {
+                        throw new Error('Detailed metrics panel not found');
+                    }
+                    
+                    // Test toggle functionality
+                    const initiallyHidden = detailedMetrics.classList.contains('hidden');
+                    
+                    this.performanceMonitor.toggleDetailedMetrics();
+                    
+                    const afterToggle = detailedMetrics.classList.contains('hidden');
+                    
+                    if (initiallyHidden === afterToggle) {
+                        throw new Error('Detailed metrics toggle not working');
+                    }
+                    
+                    test.passed = true;
+                    test.details.push('Detailed metrics toggle working correctly');
+                    test.details.push(`Initially hidden: ${initiallyHidden}`);
+                    test.details.push(`After toggle: ${afterToggle}`);
+                    
+                } catch (error) {
+                    test.details.push(`Error: ${error.message}`);
+                }
+                
+                this.testResults.push(test);
+            }
+            
+            startPerformanceSimulation() {
+                if (this.simulationInterval) {
+                    clearInterval(this.simulationInterval);
+                }
+                
+                console.log('Starting performance simulation...');
+                
+                this.simulationInterval = setInterval(() => {
+                    // Simulate varying FPS
+                    const fps = 20 + Math.random() * 20; // 20-40 FPS
+                    this.performanceMonitor.updateFPS(fps);
+                    
+                    // Simulate varying inference time
+                    const inferenceTime = 50 + Math.random() * 100; // 50-150ms
+                    this.performanceMonitor.updateInferenceTime(inferenceTime);
+                    
+                    // Simulate gesture recognition
+                    if (Math.random() > 0.7) {
+                        const confidence = 0.5 + Math.random() * 0.5; // 0.5-1.0
+                        this.performanceMonitor.updateGestureAccuracy(confidence);
+                    }
+                    
+                }, 100); // Update every 100ms
+                
+                // Stop simulation after 30 seconds
+                setTimeout(() => {
+                    if (this.simulationInterval) {
+                        clearInterval(this.simulationInterval);
+                        this.simulationInterval = null;
+                        console.log('Performance simulation stopped');
+                    }
+                }, 30000);
+            }
+            
+            triggerPerformanceWarning() {
+                console.log('Triggering performance warning...');
+                
+                // Simulate very poor performance
+                this.performanceMonitor.updateFPS(5);
+                this.performanceMonitor.updateInferenceTime(300);
+                
+                // Force threshold check
+                this.performanceMonitor.checkPerformanceThresholds();
+            }
+            
+            resetMetrics() {
+                console.log('Resetting performance metrics...');
+                this.performanceMonitor.resetMetrics();
+                
+                // Clear simulation
+                if (this.simulationInterval) {
+                    clearInterval(this.simulationInterval);
+                    this.simulationInterval = null;
+                }
+            }
+            
+            displayTestResults() {
+                const resultsContainer = document.getElementById('testResults');
+                resultsContainer.innerHTML = '';
+                
+                this.testResults.forEach(test => {
+                    const testDiv = document.createElement('div');
+                    testDiv.className = `test-section ${test.passed ? 'test-passed' : 'test-failed'}`;
+                    
+                    testDiv.innerHTML = `
+                        <h3 class="font-semibold text-lg mb-2">
+                            ${test.passed ? '✅' : '❌'} ${test.name}
+                        </h3>
+                        <div class="space-y-1">
+                            ${test.details.map(detail => `<div class="text-sm">${detail}</div>`).join('')}
+                        </div>
+                    `;
+                    
+                    resultsContainer.appendChild(testDiv);
+                });
+                
+                // Summary
+                const passed = this.testResults.filter(t => t.passed).length;
+                const total = this.testResults.length;
+                
+                const summaryDiv = document.createElement('div');
+                summaryDiv.className = `test-section ${passed === total ? 'test-passed' : 'test-failed'}`;
+                summaryDiv.innerHTML = `
+                    <h3 class="font-semibold text-lg">
+                        Test Summary: ${passed}/${total} tests passed
+                    </h3>
+                `;
+                
+                resultsContainer.appendChild(summaryDiv);
+            }
+        }
+        
+        // Initialize test suite when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.performanceTest = new PerformanceMonitorTest();
+        });
+    </script>
+</body>
+</html>

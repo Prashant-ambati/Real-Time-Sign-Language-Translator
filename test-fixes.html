@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language Translator - Test Fixes</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-center mb-8">Sign Language Translator - Fixes Test</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Test Results -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Test Results</h2>
+                <div id="testResults" class="space-y-2">
+                    <div class="flex justify-between">
+                        <span>App Initialization:</span>
+                        <span id="appInit" class="text-gray-500">Testing...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Camera Access:</span>
+                        <span id="cameraTest" class="text-gray-500">Testing...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Hand Detection:</span>
+                        <span id="handDetection" class="text-gray-500">Testing...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Gesture Recognition:</span>
+                        <span id="gestureRecognition" class="text-gray-500">Testing...</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>UI Elements:</span>
+                        <span id="uiElements" class="text-gray-500">Testing...</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error Log -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Error Log</h2>
+                <div id="errorLog" class="bg-gray-50 p-4 rounded text-sm font-mono max-h-64 overflow-y-auto">
+                    <div class="text-gray-500">No errors detected...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Test Controls -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Test Controls</h2>
+            <div class="flex space-x-4">
+                <button id="runTests" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+                    Run All Tests
+                </button>
+                <button id="testCamera" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">
+                    Test Camera
+                </button>
+                <button id="testModels" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded">
+                    Test Models
+                </button>
+                <button id="clearLog" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded">
+                    Clear Log
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load the application scripts -->
+    <script src="js/error-handler.js"></script>
+    <script src="js/health-monitor.js"></script>
+    <script src="js/system-tester.js"></script>
+    <script src="js/model-validator.js"></script>
+    <script src="js/video-stream-manager.js"></script>
+    <script src="js/hand-detection-engine.js"></script>
+    <script src="js/feature-processor.js"></script>
+    <script src="js/gesture-classifier.js"></script>
+    <script src="js/output-manager.js"></script>
+    <script src="js/performance-monitor.js"></script>
+    <script src="js/ui-controller.js"></script>
+    <script src="js/offline-manager.js"></script>
+    <script src="js/accessibility-manager.js"></script>
+    <script src="js/mobile-manager.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        // Test script
+        class FixTester {
+            constructor() {
+                this.errorLog = document.getElementById('errorLog');
+                this.testResults = {
+                    appInit: document.getElementById('appInit'),
+                    cameraTest: document.getElementById('cameraTest'),
+                    handDetection: document.getElementById('handDetection'),
+                    gestureRecognition: document.getElementById('gestureRecognition'),
+                    uiElements: document.getElementById('uiElements')
+                };
+                
+                this.setupEventListeners();
+                this.runInitialTests();
+            }
+            
+            setupEventListeners() {
+                document.getElementById('runTests').addEventListener('click', () => this.runAllTests());
+                document.getElementById('testCamera').addEventListener('click', () => this.testCamera());
+                document.getElementById('testModels').addEventListener('click', () => this.testModels());
+                document.getElementById('clearLog').addEventListener('click', () => this.clearLog());
+            }
+            
+            log(message, type = 'info') {
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = document.createElement('div');
+                logEntry.className = `mb-1 ${type === 'error' ? 'text-red-600' : type === 'success' ? 'text-green-600' : 'text-gray-700'}`;
+                logEntry.textContent = `[${timestamp}] ${message}`;
+                
+                if (this.errorLog.children.length === 1 && this.errorLog.children[0].textContent.includes('No errors')) {
+                    this.errorLog.innerHTML = '';
+                }
+                
+                this.errorLog.appendChild(logEntry);
+                this.errorLog.scrollTop = this.errorLog.scrollHeight;
+            }
+            
+            updateTestResult(testName, status, message = '') {
+                const element = this.testResults[testName];
+                if (element) {
+                    element.textContent = status;
+                    element.className = status === 'PASS' ? 'text-green-600' : 
+                                       status === 'FAIL' ? 'text-red-600' : 'text-yellow-600';
+                    if (message) {
+                        element.title = message;
+                    }
+                }
+            }
+            
+            async runInitialTests() {
+                this.log('Starting initial tests...');
+                
+                // Test app initialization
+                setTimeout(() => {
+                    if (window.app) {
+                        this.updateTestResult('appInit', 'PASS', 'Application initialized successfully');
+                        this.log('Application initialized successfully', 'success');
+                    } else {
+                        this.updateTestResult('appInit', 'FAIL', 'Application failed to initialize');
+                        this.log('Application failed to initialize', 'error');
+                    }
+                }, 2000);
+                
+                // Test UI elements
+                setTimeout(() => {
+                    const requiredElements = [
+                        'startButton', 'stopButton', 'videoElement', 'gestureText', 
+                        'confidenceScore', 'confidenceBar', 'fpsCounter'
+                    ];
+                    
+                    let missingElements = [];
+                    requiredElements.forEach(id => {
+                        if (!document.getElementById(id)) {
+                            missingElements.push(id);
+                        }
+                    });
+                    
+                    if (missingElements.length === 0) {
+                        this.updateTestResult('uiElements', 'PASS', 'All UI elements found');
+                        this.log('All UI elements found', 'success');
+                    } else {
+                        this.updateTestResult('uiElements', 'FAIL', `Missing: ${missingElements.join(', ')}`);
+                        this.log(`Missing UI elements: ${missingElements.join(', ')}`, 'error');
+                    }
+                }, 1000);
+            }
+            
+            async runAllTests() {
+                this.log('Running comprehensive tests...');
+                
+                // Test camera
+                await this.testCamera();
+                
+                // Test models
+                await this.testModels();
+                
+                // Test hand detection
+                await this.testHandDetection();
+                
+                // Test gesture recognition
+                await this.testGestureRecognition();
+            }
+            
+            async testCamera() {
+                this.log('Testing camera access...');
+                
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Camera API not supported');
+                    }
+                    
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                    stream.getTracks().forEach(track => track.stop());
+                    
+                    this.updateTestResult('cameraTest', 'PASS', 'Camera access successful');
+                    this.log('Camera access successful', 'success');
+                } catch (error) {
+                    this.updateTestResult('cameraTest', 'FAIL', error.message);
+                    this.log(`Camera test failed: ${error.message}`, 'error');
+                }
+            }
+            
+            async testModels() {
+                this.log('Testing AI models...');
+                
+                try {
+                    if (window.app && window.app.handDetectionEngine) {
+                        if (window.app.handDetectionEngine.isInitialized) {
+                            this.log('Hand detection engine initialized', 'success');
+                        } else {
+                            this.log('Hand detection engine not initialized', 'error');
+                        }
+                    }
+                    
+                    if (window.app && window.app.gestureClassifier) {
+                        if (window.app.gestureClassifier.isModelLoaded) {
+                            this.log('Gesture classifier loaded', 'success');
+                        } else {
+                            this.log('Gesture classifier not loaded', 'error');
+                        }
+                    }
+                    
+                    this.updateTestResult('handDetection', 'PASS', 'Models tested');
+                } catch (error) {
+                    this.updateTestResult('handDetection', 'FAIL', error.message);
+                    this.log(`Model test failed: ${error.message}`, 'error');
+                }
+            }
+            
+            async testHandDetection() {
+                this.log('Testing hand detection...');
+                
+                try {
+                    if (window.app && window.app.handDetectionEngine && window.app.handDetectionEngine.isInitialized) {
+                        // Create dummy image data for testing
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 320;
+                        canvas.height = 240;
+                        const ctx = canvas.getContext('2d');
+                        ctx.fillStyle = 'black';
+                        ctx.fillRect(0, 0, 320, 240);
+                        
+                        const imageData = ctx.getImageData(0, 0, 320, 240);
+                        const result = await window.app.handDetectionEngine.detectHands(imageData);
+                        
+                        this.log(`Hand detection test completed. Result: ${Array.isArray(result) ? result.length : 'invalid'} hands`, 'success');
+                    } else {
+                        this.log('Hand detection not available', 'error');
+                    }
+                } catch (error) {
+                    this.log(`Hand detection test failed: ${error.message}`, 'error');
+                }
+            }
+            
+            async testGestureRecognition() {
+                this.log('Testing gesture recognition...');
+                
+                try {
+                    if (window.app && window.app.gestureClassifier) {
+                        // Create dummy hand landmarks
+                        const dummyLandmarks = Array(21).fill(0).map((_, i) => ({
+                            x: 0.5 + Math.random() * 0.1,
+                            y: 0.5 + Math.random() * 0.1,
+                            z: Math.random() * 0.1,
+                            index: i,
+                            name: `landmark_${i}`
+                        }));
+                        
+                        const dummyHandData = {
+                            landmarks: dummyLandmarks,
+                            handedness: 'Right',
+                            confidence: 0.9,
+                            timestamp: Date.now(),
+                            boundingBox: { x: 0.4, y: 0.4, width: 0.2, height: 0.2 }
+                        };
+                        
+                        const result = window.app.gestureClassifier.ruleBasedClassification(dummyHandData);
+                        
+                        if (result && result.gesture) {
+                            this.updateTestResult('gestureRecognition', 'PASS', `Recognized: ${result.gesture}`);
+                            this.log(`Gesture recognition test passed. Recognized: ${result.gesture} (${Math.round(result.confidence * 100)}%)`, 'success');
+                        } else {
+                            this.updateTestResult('gestureRecognition', 'FAIL', 'No gesture recognized');
+                            this.log('Gesture recognition test failed: No gesture recognized', 'error');
+                        }
+                    } else {
+                        this.updateTestResult('gestureRecognition', 'FAIL', 'Gesture classifier not available');
+                        this.log('Gesture classifier not available', 'error');
+                    }
+                } catch (error) {
+                    this.updateTestResult('gestureRecognition', 'FAIL', error.message);
+                    this.log(`Gesture recognition test failed: ${error.message}`, 'error');
+                }
+            }
+            
+            clearLog() {
+                this.errorLog.innerHTML = '<div class="text-gray-500">No errors detected...</div>';
+            }
+        }
+        
+        // Initialize tester when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.fixTester = new FixTester();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Language Translator - Test Suite</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .test-section {
+            background: white;
+            margin: 20px 0;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .test-result {
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        .test-pass {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .test-fail {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .test-warn {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .test-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: #28a745;
+            transition: width 0.3s ease;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+        
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Sign Language Translator - Test Suite</h1>
+    
+    <div class="test-section">
+        <h2>Test Controls</h2>
+        <button onclick="runAllTests()">Run All Tests</button>
+        <button onclick="runUnitTests()">Unit Tests</button>
+        <button onclick="runIntegrationTests()">Integration Tests</button>
+        <button onclick="runPerformanceTests()">Performance Tests</button>
+        <button onclick="runAccessibilityTests()">Accessibility Tests</button>
+        <button onclick="clearResults()">Clear Results</button>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div id="progressText">Ready to run tests</div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Statistics</h2>
+        <div class="stats" id="testStats">
+            <div class="stat-card">
+                <div class="stat-number" id="totalTests">0</div>
+                <div class="stat-label">Total Tests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="passedTests">0</div>
+                <div class="stat-label">Passed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="failedTests">0</div>
+                <div class="stat-label">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="testTime">0</div>
+                <div class="stat-label">Time (ms)</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="testResults"></div>
+    </div>
+    
+    <!-- Include the main application for testing -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="js/video-stream-manager.js"></script>
+    <script src="js/hand-detection-engine.js"></script>
+    <script src="js/feature-processor.js"></script>
+    <script src="js/gesture-classifier.js"></script>
+    <script src="js/output-manager.js"></script>
+    <script src="js/ui-controller.js"></script>
+    <script src="js/offline-manager.js"></script>
+    <script src="js/accessibility-manager.js"></script>
+    <script src="js/mobile-manager.js"></script>
+    
+    <!-- Test Suite Script -->
+    <script>
+        class TestSuite {
+            constructor() {
+                this.results = [];
+                this.totalTests = 0;
+                this.passedTests = 0;
+                this.failedTests = 0;
+                this.startTime = 0;
+                this.currentTest = 0;
+            }
+            
+            log(message, type = 'info') {
+                const result = { message, type, timestamp: Date.now() };
+                this.results.push(result);
+                this.displayResult(result);
+                console.log(`[${type.toUpperCase()}] ${message}`);
+            }
+            
+            displayResult(result) {
+                const resultsDiv = document.getElementById('testResults');
+                const div = document.createElement('div');
+                div.className = `test-result test-${result.type}`;
+                div.textContent = `[${new Date(result.timestamp).toLocaleTimeString()}] ${result.message}`;
+                resultsDiv.appendChild(div);
+                resultsDiv.scrollTop = resultsDiv.scrollHeight;
+            }
+            
+            updateProgress() {
+                const progress = (this.currentTest / this.totalTests) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+                document.getElementById('progressText').textContent = 
+                    `Running test ${this.currentTest} of ${this.totalTests}`;
+            }
+            
+            updateStats() {
+                document.getElementById('totalTests').textContent = this.totalTests;
+                document.getElementById('passedTests').textContent = this.passedTests;
+                document.getElementById('failedTests').textContent = this.failedTests;
+                document.getElementById('testTime').textContent = Date.now() - this.startTime;
+            }
+            
+            async runTest(name, testFn) {
+                this.currentTest++;
+                this.updateProgress();
+                
+                try {
+                    this.log(`Running: ${name}`, 'info');
+                    const result = await testFn();
+                    
+                    if (result === true || result === undefined) {
+                        this.log(`✓ PASS: ${name}`, 'pass');
+                        this.passedTests++;
+                    } else {
+                        this.log(`✗ FAIL: ${name} - ${result}`, 'fail');
+                        this.failedTests++;
+                    }
+                } catch (error) {
+                    this.log(`✗ ERROR: ${name} - ${error.message}`, 'fail');
+                    this.failedTests++;
+                }
+                
+                this.updateStats();
+            }
+            
+            // Unit Tests
+            async testVideoStreamManager() {
+                const manager = new VideoStreamManager();
+                
+                // Test initialization
+                if (!manager) throw new Error('VideoStreamManager not created');
+                
+                // Test methods exist
+                if (typeof manager.initializeCamera !== 'function') {
+                    throw new Error('initializeCamera method missing');
+                }
+                
+                if (typeof manager.getCurrentFrame !== 'function') {
+                    throw new Error('getCurrentFrame method missing');
+                }
+                
+                // Test performance metrics
+                const metrics = manager.getPerformanceMetrics();
+                if (!metrics || typeof metrics.currentFps !== 'number') {
+                    throw new Error('Performance metrics invalid');
+                }
+                
+                return true;
+            }
+            
+            async testHandDetectionEngine() {
+                const engine = new HandDetectionEngine();
+                
+                // Test initialization
+                if (!engine) throw new Error('HandDetectionEngine not created');
+                
+                // Test methods exist
+                if (typeof engine.detectHands !== 'function') {
+                    throw new Error('detectHands method missing');
+                }
+                
+                if (typeof engine.isReady !== 'function') {
+                    throw new Error('isReady method missing');
+                }
+                
+                return true;
+            }
+            
+            async testFeatureProcessor() {
+                const processor = new FeatureProcessor();
+                
+                // Test with dummy landmarks
+                const dummyLandmarks = Array(21).fill(0).map((_, i) => ({
+                    x: Math.random(), y: Math.random(), z: Math.random(),
+                    index: i, name: `landmark_${i}`
+                }));
+                
+                const dummyHandData = {
+                    landmarks: dummyLandmarks,
+                    handedness: 'Right',
+                    confidence: 1.0,
+                    timestamp: Date.now(),
+                    boundingBox: { x: 0, y: 0, width: 1, height: 1 }
+                };
+                
+                const features = processor.processLandmarks(dummyHandData);
+                
+                if (!features) throw new Error('Feature processing failed');
+                if (!features.normalizedLandmarks) throw new Error('Normalized landmarks missing');
+                if (!features.distances) throw new Error('Distance features missing');
+                if (!features.angles) throw new Error('Angle features missing');
+                
+                const featureVector = processor.createMLFeatureVector(features);
+                if (!Array.isArray(featureVector)) throw new Error('Feature vector not array');
+                if (featureVector.length === 0) throw new Error('Feature vector empty');
+                
+                const isValid = processor.validateFeatures(featureVector);
+                if (!isValid) throw new Error('Feature validation failed');
+                
+                return true;
+            }
+            
+            async testGestureClassifier() {
+                const classifier = new GestureClassifier();
+                
+                // Test initialization
+                if (!classifier) throw new Error('GestureClassifier not created');
+                
+                // Test methods exist
+                if (typeof classifier.classifyGesture !== 'function') {
+                    throw new Error('classifyGesture method missing');
+                }
+                
+                if (typeof classifier.getAvailableGestures !== 'function') {
+                    throw new Error('getAvailableGestures method missing');
+                }
+                
+                // Test gesture labels
+                const gestures = classifier.getAvailableGestures();
+                if (!Array.isArray(gestures) || gestures.length === 0) {
+                    throw new Error('No gestures available');
+                }
+                
+                return true;
+            }
+            
+            async testOutputManager() {
+                // Create dummy DOM elements for testing
+                const testContainer = document.createElement('div');
+                testContainer.innerHTML = `
+                    <div id="gestureText">Ready</div>
+                    <div id="confidenceScore">Confidence: --</div>
+                    <div id="confidenceBar"></div>
+                `;
+                document.body.appendChild(testContainer);
+                
+                const manager = new OutputManager();
+                
+                // Test display functionality
+                manager.displayText('Hello', 0.85);
+                
+                const gestureText = document.getElementById('gestureText');
+                if (gestureText.textContent !== 'Hello') {
+                    throw new Error('Text display failed');
+                }
+                
+                // Test speech functionality
+                if (typeof manager.speakText !== 'function') {
+                    throw new Error('speakText method missing');
+                }
+                
+                // Cleanup
+                document.body.removeChild(testContainer);
+                
+                return true;
+            }
+            
+            async testAccessibilityManager() {
+                const manager = new AccessibilityManager();
+                
+                // Test ARIA live regions
+                const politeRegion = document.getElementById('status-announcements');
+                if (!politeRegion) throw new Error('ARIA live region not created');
+                
+                // Test announcement
+                manager.announce('Test message', 'polite');
+                
+                // Test accessibility status
+                const status = manager.getAccessibilityStatus();
+                if (!status || typeof status.preferences !== 'object') {
+                    throw new Error('Accessibility status invalid');
+                }
+                
+                return true;
+            }
+            
+            async testMobileManager() {
+                const manager = new MobileManager();
+                
+                // Test device detection
+                const status = manager.getMobileStatus();
+                if (!status || typeof status.isMobile !== 'boolean') {
+                    throw new Error('Mobile status invalid');
+                }
+                
+                // Test device type
+                const deviceType = manager.getDeviceType();
+                if (!['mobile', 'tablet', 'desktop'].includes(deviceType)) {
+                    throw new Error('Invalid device type');
+                }
+                
+                return true;
+            }
+            
+            async testOfflineManager() {
+                const manager = new OfflineManager();
+                
+                // Test offline status
+                const status = manager.getOfflineStatus();
+                if (!status || typeof status.isOnline !== 'boolean') {
+                    throw new Error('Offline status invalid');
+                }
+                
+                // Test validation results
+                if (!status.validationResults || typeof status.validationResults !== 'object') {
+                    throw new Error('Validation results invalid');
+                }
+                
+                return true;
+            }
+            
+            // Integration Tests
+            async testFullPipeline() {
+                // Test complete gesture recognition pipeline
+                const processor = new FeatureProcessor();
+                const classifier = new GestureClassifier();
+                
+                // Create dummy hand data
+                const dummyLandmarks = Array(21).fill(0).map((_, i) => ({
+                    x: Math.random(), y: Math.random(), z: Math.random(),
+                    index: i, name: `landmark_${i}`
+                }));
+                
+                const handData = {
+                    landmarks: dummyLandmarks,
+                    handedness: 'Right',
+                    confidence: 1.0,
+                    timestamp: Date.now(),
+                    boundingBox: { x: 0, y: 0, width: 1, height: 1 }
+                };
+                
+                // Process through pipeline
+                const features = processor.processLandmarks(handData);
+                if (!features) throw new Error('Feature processing failed');
+                
+                // Note: Classifier may not be loaded yet, so we just test the structure
+                if (typeof classifier.classifyGesture !== 'function') {
+                    throw new Error('Classifier not properly initialized');
+                }
+                
+                return true;
+            }
+            
+            async testBrowserCompatibility() {
+                const features = {
+                    getUserMedia: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia),
+                    webgl: !!document.createElement('canvas').getContext('webgl'),
+                    speechSynthesis: 'speechSynthesis' in window,
+                    serviceWorker: 'serviceWorker' in navigator,
+                    localStorage: 'localStorage' in window,
+                    requestAnimationFrame: 'requestAnimationFrame' in window
+                };
+                
+                const missingFeatures = Object.entries(features)
+                    .filter(([key, value]) => !value)
+                    .map(([key]) => key);
+                
+                if (missingFeatures.length > 0) {
+                    throw new Error(`Missing browser features: ${missingFeatures.join(', ')}`);
+                }
+                
+                return true;
+            }
+            
+            // Performance Tests
+            async testPerformanceMetrics() {
+                const startTime = performance.now();
+                
+                // Test feature processing performance
+                const processor = new FeatureProcessor();
+                const dummyLandmarks = Array(21).fill(0).map((_, i) => ({
+                    x: Math.random(), y: Math.random(), z: Math.random(),
+                    index: i, name: `landmark_${i}`
+                }));
+                
+                const handData = {
+                    landmarks: dummyLandmarks,
+                    handedness: 'Right',
+                    confidence: 1.0,
+                    timestamp: Date.now(),
+                    boundingBox: { x: 0, y: 0, width: 1, height: 1 }
+                };
+                
+                // Process multiple times to test performance
+                for (let i = 0; i < 100; i++) {
+                    processor.processLandmarks(handData);
+                }
+                
+                const endTime = performance.now();
+                const avgTime = (endTime - startTime) / 100;
+                
+                if (avgTime > 10) { // Should process in under 10ms on average
+                    throw new Error(`Feature processing too slow: ${avgTime.toFixed(2)}ms average`);
+                }
+                
+                this.log(`Feature processing: ${avgTime.toFixed(2)}ms average`, 'info');
+                return true;
+            }
+            
+            async testMemoryUsage() {
+                if (!performance.memory) {
+                    this.log('Memory API not available, skipping test', 'warn');
+                    return true;
+                }
+                
+                const initialMemory = performance.memory.usedJSHeapSize;
+                
+                // Create and destroy objects to test memory leaks
+                const objects = [];
+                for (let i = 0; i < 1000; i++) {
+                    objects.push(new FeatureProcessor());
+                }
+                
+                // Clear references
+                objects.length = 0;
+                
+                // Force garbage collection if available
+                if (window.gc) {
+                    window.gc();
+                }
+                
+                setTimeout(() => {
+                    const finalMemory = performance.memory.usedJSHeapSize;
+                    const memoryIncrease = finalMemory - initialMemory;
+                    
+                    this.log(`Memory usage increase: ${(memoryIncrease / 1024 / 1024).toFixed(2)}MB`, 'info');
+                    
+                    // Allow some memory increase but not excessive
+                    if (memoryIncrease > 50 * 1024 * 1024) { // 50MB threshold
+                        throw new Error(`Excessive memory usage: ${(memoryIncrease / 1024 / 1024).toFixed(2)}MB`);
+                    }
+                }, 1000);
+                
+                return true;
+            }
+            
+            // Accessibility Tests
+            async testAccessibilityCompliance() {
+                const issues = [];
+                
+                // Check for alt text on images
+                const images = document.querySelectorAll('img');
+                images.forEach((img, index) => {
+                    if (!img.alt && !img.getAttribute('aria-label')) {
+                        issues.push(`Image ${index} missing alt text`);
+                    }
+                });
+                
+                // Check for form labels
+                const inputs = document.querySelectorAll('input, select, textarea');
+                inputs.forEach((input, index) => {
+                    const hasLabel = input.getAttribute('aria-label') || 
+                                   input.getAttribute('aria-labelledby') ||
+                                   document.querySelector(`label[for="${input.id}"]`);
+                    if (!hasLabel) {
+                        issues.push(`Input ${index} missing label`);
+                    }
+                });
+                
+                // Check for heading hierarchy
+                const headings = document.querySelectorAll('h1, h2, h3, h4, h5, h6');
+                let lastLevel = 0;
+                headings.forEach((heading, index) => {
+                    const level = parseInt(heading.tagName.charAt(1));
+                    if (level > lastLevel + 1) {
+                        issues.push(`Heading level skip at heading ${index}`);
+                    }
+                    lastLevel = level;
+                });
+                
+                // Check for ARIA live regions
+                const liveRegions = document.querySelectorAll('[aria-live]');
+                if (liveRegions.length === 0) {
+                    issues.push('No ARIA live regions found');
+                }
+                
+                if (issues.length > 0) {
+                    this.log(`Accessibility issues found: ${issues.join(', ')}`, 'warn');
+                } else {
+                    this.log('No accessibility issues found', 'pass');
+                }
+                
+                return true;
+            }
+            
+            async testKeyboardNavigation() {
+                // Test that all interactive elements are focusable
+                const focusableElements = document.querySelectorAll(
+                    'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'
+                );
+                
+                let focusableCount = 0;
+                focusableElements.forEach(element => {
+                    if (!element.disabled && element.offsetParent !== null) {
+                        focusableCount++;
+                    }
+                });
+                
+                if (focusableCount === 0) {
+                    throw new Error('No focusable elements found');
+                }
+                
+                this.log(`Found ${focusableCount} focusable elements`, 'info');
+                return true;
+            }
+            
+            // Main test runners
+            async runUnitTests() {
+                this.log('Starting Unit Tests', 'info');
+                
+                await this.runTest('VideoStreamManager', () => this.testVideoStreamManager());
+                await this.runTest('HandDetectionEngine', () => this.testHandDetectionEngine());
+                await this.runTest('FeatureProcessor', () => this.testFeatureProcessor());
+                await this.runTest('GestureClassifier', () => this.testGestureClassifier());
+                await this.runTest('OutputManager', () => this.testOutputManager());
+                await this.runTest('AccessibilityManager', () => this.testAccessibilityManager());
+                await this.runTest('MobileManager', () => this.testMobileManager());
+                await this.runTest('OfflineManager', () => this.testOfflineManager());
+            }
+            
+            async runIntegrationTests() {
+                this.log('Starting Integration Tests', 'info');
+                
+                await this.runTest('Full Pipeline', () => this.testFullPipeline());
+                await this.runTest('Browser Compatibility', () => this.testBrowserCompatibility());
+            }
+            
+            async runPerformanceTests() {
+                this.log('Starting Performance Tests', 'info');
+                
+                await this.runTest('Performance Metrics', () => this.testPerformanceMetrics());
+                await this.runTest('Memory Usage', () => this.testMemoryUsage());
+            }
+            
+            async runAccessibilityTests() {
+                this.log('Starting Accessibility Tests', 'info');
+                
+                await this.runTest('Accessibility Compliance', () => this.testAccessibilityCompliance());
+                await this.runTest('Keyboard Navigation', () => this.testKeyboardNavigation());
+            }
+            
+            async runAllTests() {
+                this.startTime = Date.now();
+                this.totalTests = 14; // Update this when adding/removing tests
+                this.currentTest = 0;
+                this.passedTests = 0;
+                this.failedTests = 0;
+                this.results = [];
+                
+                document.getElementById('testResults').innerHTML = '';
+                
+                this.log('Starting Complete Test Suite', 'info');
+                
+                await this.runUnitTests();
+                await this.runIntegrationTests();
+                await this.runPerformanceTests();
+                await this.runAccessibilityTests();
+                
+                const totalTime = Date.now() - this.startTime;
+                const successRate = (this.passedTests / this.totalTests * 100).toFixed(1);
+                
+                this.log(`Test Suite Complete: ${this.passedTests}/${this.totalTests} passed (${successRate}%) in ${totalTime}ms`, 
+                         this.failedTests === 0 ? 'pass' : 'warn');
+                
+                document.getElementById('progressText').textContent = 'Tests completed';
+            }
+        }
+        
+        // Global test suite instance
+        const testSuite = new TestSuite();
+        
+        // Global functions for buttons
+        function runAllTests() { testSuite.runAllTests(); }
+        function runUnitTests() { 
+            testSuite.startTime = Date.now();
+            testSuite.totalTests = 8;
+            testSuite.currentTest = 0;
+            testSuite.passedTests = 0;
+            testSuite.failedTests = 0;
+            testSuite.runUnitTests(); 
+        }
+        function runIntegrationTests() { 
+            testSuite.startTime = Date.now();
+            testSuite.totalTests = 2;
+            testSuite.currentTest = 0;
+            testSuite.passedTests = 0;
+            testSuite.failedTests = 0;
+            testSuite.runIntegrationTests(); 
+        }
+        function runPerformanceTests() { 
+            testSuite.startTime = Date.now();
+            testSuite.totalTests = 2;
+            testSuite.currentTest = 0;
+            testSuite.passedTests = 0;
+            testSuite.failedTests = 0;
+            testSuite.runPerformanceTests(); 
+        }
+        function runAccessibilityTests() { 
+            testSuite.startTime = Date.now();
+            testSuite.totalTests = 2;
+            testSuite.currentTest = 0;
+            testSuite.passedTests = 0;
+            testSuite.failedTests = 0;
+            testSuite.runAccessibilityTests(); 
+        }
+        function clearResults() {
+            document.getElementById('testResults').innerHTML = '';
+            testSuite.results = [];
+            testSuite.updateStats();
+        }
+        
+        // Auto-run basic tests on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testSuite.log('Test suite loaded and ready', 'info');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

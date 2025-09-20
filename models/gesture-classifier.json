@@ -1,0 +1,155 @@
+{
+    "format": "layers-model",
+    "generatedBy": "TensorFlow.js tfjs-layers v4.10.0",
+    "convertedBy": "TensorFlow.js Converter v4.10.0",
+    "modelTopology": {
+        "keras_version": "2.13.0",
+        "backend": "tensorflow",
+        "model_config": {
+            "class_name": "Sequential",
+            "config": {
+                "name": "gesture_classifier",
+                "layers": [
+                    {
+                        "class_name": "Dense",
+                        "config": {
+                            "name": "dense_1",
+                            "trainable": true,
+                            "batch_input_shape": [null, 122],
+                            "dtype": "float32",
+                            "units": 128,
+                            "activation": "relu",
+                            "use_bias": true,
+                            "kernel_initializer": {
+                                "class_name": "HeNormal",
+                                "config": {"seed": null}
+                            },
+                            "bias_initializer": {
+                                "class_name": "Zeros",
+                                "config": {}
+                            }
+                        }
+                    },
+                    {
+                        "class_name": "Dropout",
+                        "config": {
+                            "name": "dropout_1",
+                            "trainable": true,
+                            "dtype": "float32",
+                            "rate": 0.3,
+                            "noise_shape": null,
+                            "seed": null
+                        }
+                    },
+                    {
+                        "class_name": "Dense",
+                        "config": {
+                            "name": "dense_2",
+                            "trainable": true,
+                            "dtype": "float32",
+                            "units": 64,
+                            "activation": "relu",
+                            "use_bias": true,
+                            "kernel_initializer": {
+                                "class_name": "HeNormal",
+                                "config": {"seed": null}
+                            },
+                            "bias_initializer": {
+                                "class_name": "Zeros",
+                                "config": {}
+                            }
+                        }
+                    },
+                    {
+                        "class_name": "Dropout",
+                        "config": {
+                            "name": "dropout_2",
+                            "trainable": true,
+                            "dtype": "float32",
+                            "rate": 0.3,
+                            "noise_shape": null,
+                            "seed": null
+                        }
+                    },
+                    {
+                        "class_name": "Dense",
+                        "config": {
+                            "name": "dense_3",
+                            "trainable": true,
+                            "dtype": "float32",
+                            "units": 32,
+                            "activation": "relu",
+                            "use_bias": true,
+                            "kernel_initializer": {
+                                "class_name": "HeNormal",
+                                "config": {"seed": null}
+                            },
+                            "bias_initializer": {
+                                "class_name": "Zeros",
+                                "config": {}
+                            }
+                        }
+                    },
+                    {
+                        "class_name": "Dropout",
+                        "config": {
+                            "name": "dropout_3",
+                            "trainable": true,
+                            "dtype": "float32",
+                            "rate": 0.2,
+                            "noise_shape": null,
+                            "seed": null
+                        }
+                    },
+                    {
+                        "class_name": "Dense",
+                        "config": {
+                            "name": "output_layer",
+                            "trainable": true,
+                            "dtype": "float32",
+                            "units": 31,
+                            "activation": "softmax",
+                            "use_bias": true,
+                            "kernel_initializer": {
+                                "class_name": "GlorotUniform",
+                                "config": {"seed": null}
+                            },
+                            "bias_initializer": {
+                                "class_name": "Zeros",
+                                "config": {}
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "training_config": {
+            "loss": "categorical_crossentropy",
+            "metrics": ["accuracy"],
+            "optimizer_config": {
+                "class_name": "Adam",
+                "config": {
+                    "learning_rate": 0.001,
+                    "beta_1": 0.9,
+                    "beta_2": 0.999,
+                    "epsilon": 1e-7
+                }
+            }
+        }
+    },
+    "weightsManifest": [
+        {
+            "paths": ["gesture-classifier.bin"],
+            "weights": [
+                {"name": "dense_1/kernel", "shape": [122, 128], "dtype": "float32"},
+                {"name": "dense_1/bias", "shape": [128], "dtype": "float32"},
+                {"name": "dense_2/kernel", "shape": [128, 64], "dtype": "float32"},
+                {"name": "dense_2/bias", "shape": [64], "dtype": "float32"},
+                {"name": "dense_3/kernel", "shape": [64, 32], "dtype": "float32"},
+                {"name": "dense_3/bias", "shape": [32], "dtype": "float32"},
+                {"name": "output_layer/kernel", "shape": [32, 31], "dtype": "float32"},
+                {"name": "output_layer/bias", "shape": [31], "dtype": "float32"}
+            ]
+        }
+    ]
+}

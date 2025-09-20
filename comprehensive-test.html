@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Comprehensive Test - Sign Language Translator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-purple-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">🧪 Comprehensive System Test</h1>
+            <p class="text-gray-600">Complete validation of the Sign Language Translator</p>
+            <div class="text-sm text-gray-500 mt-2">
+                Built by <a href="https://prashantambat.xyz" target="_blank" class="text-blue-600 hover:text-blue-800 underline">Prashant Ambati</a>
+            </div>
+        </header>
+
+        <!-- Test Progress -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Test Progress</h2>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span>Overall Progress</span>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-32 bg-gray-200 rounded-full h-2">
+                            <div id="overallProgress" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <span id="overallPercentage" class="text-sm font-medium">0%</span>
+                    </div>
+                </div>
+                <div id="currentTest" class="text-sm text-gray-600">Ready to start testing</div>
+            </div>
+        </div>
+
+        <!-- Test Controls -->
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Test Controls</h2>
+            <div class="flex flex-wrap gap-4">
+                <button id="runAllTests" class="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white px-6 py-3 rounded-lg font-medium transition-all transform hover:scale-105">
+                    🚀 Run All Tests
+                </button>
+                <button id="runQuickTest" class="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700 text-white px-6 py-3 rounded-lg font-medium transition-all transform hover:scale-105">
+                    ⚡ Quick Test
+                </button>
+                <button id="runStressTest" class="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white px-6 py-3 rounded-lg font-medium transition-all transform hover:scale-105">
+                    🔥 Stress Test
+                </button>
+                <button id="exportResults" class="bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-all transform hover:scale-105" disabled>
+                    📊 Export Results
+                </button>
+            </div>
+        </div>
+
+        <!-- Test Results Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <!-- System Tests -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <span class="text-2xl mr-2">🔧</span>
+                    System Tests
+                </h3>
+                <div id="systemTestResults" class="space-y-2 text-sm">
+                    <div class="text-gray-500">No tests run yet</div>
+                </div>
+            </div>
+
+            <!-- Model Validation -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <span class="text-2xl mr-2">🧠</span>
+                    Model Validation
+                </h3>
+                <div id="modelTestResults" class="space-y-2 text-sm">
+                    <div class="text-gray-500">No validation run yet</div>
+                </div>
+            </div>
+
+            <!-- Health Monitor -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <span class="text-2xl mr-2">🏥</span>
+                    Health Monitor
+                </h3>
+                <div id="healthTestResults" class="space-y-2 text-sm">
+                    <div class="text-gray-500">No health check run yet</div>
+                </div>
+            </div>
+
+            <!-- Performance Tests -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-semibold mb-4 flex items-center">
+                    <span class="text-2xl mr-2">⚡</span>
+                    Performance Tests
+                </h3>
+                <div id="performanceTestResults" class="space-y-2 text-sm">
+                    <div class="text-gray-500">No performance tests run yet</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary Report -->
+        <div id="summaryReport" class="bg-white rounded-xl shadow-lg p-6 hidden">
+            <h2 class="text-xl font-semibold mb-4">📋 Test Summary Report</h2>
+            <div id="summaryContent"></div>
+        </div>
+
+        <!-- Debug Console -->
+        <div class="bg-gray-900 rounded-xl shadow-lg p-6 mt-8">
+            <h3 class="text-lg font-semibold text-white mb-4">🖥️ Debug Console</h3>
+            <div id="debugConsole" class="bg-black rounded p-4 text-green-400 font-mono text-sm h-64 overflow-y-auto">
+                <div>System ready for testing...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include all testing systems -->
+    <script src="js/error-handler.js"></script>
+    <script src="js/health-monitor.js"></script>
+    <script src="js/system-tester.js"></script>
+    <script src="js/model-validator.js"></script>
+    <script src="js/feature-processor.js"></script>
+    <script src="js/gesture-classifier.js"></script>
+    <script src="js/hand-detection-engine.js"></script>
+    <script src="js/video-stream-manager.js"></script>
+    <script src="js/performance-monitor.js"></script>
+
+    <script>
+        class ComprehensiveTestSuite {
+            constructor() {
+                this.testResults = {
+                    system: null,
+                    model: null,
+                    health: null,
+                    performance: null
+                };
+                
+                this.totalTests = 0;
+                this.completedTests = 0;
+                this.isRunning = false;
+                
+                this.setupEventListeners();
+                this.setupDebugConsole();
+            }
+            
+            setupEventListeners() {
+                document.getElementById('runAllTests').addEventListener('click', () => this.runAllTests());
+                document.getElementById('runQuickTest').addEventListener('click', () => this.runQuickTest());
+                document.getElementById('runStressTest').addEventListener('click', () => this.runStressTest());
+                document.getElementById('exportResults').addEventListener('click', () => this.exportResults());
+            }
+            
+            setupDebugConsole() {
+                const console = document.getElementById('debugConsole');
+                
+                // Override console methods to show in debug console
+                const originalLog = window.console.log;
+                const originalError = window.console.error;
+                const originalWarn = window.console.warn;
+                
+                window.console.log = (...args) => {
+                    originalLog.apply(console, args);
+                    this.addToDebugConsole(args.join(' '), 'log');
+                };
+                
+                window.console.error = (...args) => {
+                    originalError.apply(console, args);
+                    this.addToDebugConsole(args.join(' '), 'error');
+                };
+                
+                window.console.warn = (...args) => {
+                    originalWarn.apply(console, args);
+                    this.addToDebugConsole(args.join(' '), 'warn');
+                };
+            }
+            
+            addToDebugConsole(message, type = 'log') {
+                const console = document.getElementById('debugConsole');
+                const timestamp = new Date().toLocaleTimeString();
+                const div = document.createElement('div');
+                
+                const color = type === 'error' ? 'text-red-400' : 
+                             type === 'warn' ? 'text-yellow-400' : 'text-green-400';
+                
+                div.className = color;
+                div.textContent = `[${timestamp}] ${message}`;
+                console.appendChild(div);
+                console.scrollTop = console.scrollHeight;
+            }
+            
+            updateProgress(completed, total, currentTest = '') {
+                const percentage = Math.round((completed / total) * 100);
+                document.getElementById('overallProgress').style.width = `${percentage}%`;
+                document.getElementById('overallPercentage').textContent = `${percentage}%`;
+                document.getElementById('currentTest').textContent = currentTest;
+            }
+            
+            async runAllTests() {
+                if (this.isRunning) return;
+                
+                this.isRunning = true;
+                this.totalTests = 4;
+                this.completedTests = 0;
+                
+                try {
+                    this.addToDebugConsole('🚀 Starting comprehensive test suite...', 'log');
+                    
+                    // Run system tests
+                    this.updateProgress(0, this.totalTests, 'Running system tests...');
+                    await this.runSystemTests();
+                    this.completedTests++;
+                    
+                    // Run model validation
+                    this.updateProgress(this.completedTests, this.totalTests, 'Validating AI model...');
+                    await this.runModelValidation();
+                    this.completedTests++;
+                    
+                    // Run health checks
+                    this.updateProgress(this.completedTests, this.totalTests, 'Checking system health...');
+                    await this.runHealthChecks();
+                    this.completedTests++;
+                    
+                    // Run performance tests
+                    this.updateProgress(this.completedTests, this.totalTests, 'Running performance tests...');
+                    await this.runPerformanceTests();
+                    this.completedTests++;
+                    
+                    this.updateProgress(this.completedTests, this.totalTests, 'All tests completed!');
+                    this.generateSummaryReport();
+                    
+                    document.getElementById('exportResults').disabled = false;
+                    this.addToDebugConsole('✅ All tests completed successfully!', 'log');
+                    
+                } catch (error) {
+                    this.addToDebugConsole(`❌ Test suite failed: ${error.message}`, 'error');
+                } finally {
+                    this.isRunning = false;
+                }
+            }
+            
+            async runQuickTest() {
+                if (this.isRunning) return;
+                
+                this.isRunning = true;
+                this.totalTests = 2;
+                this.completedTests = 0;
+                
+                try {
+                    this.addToDebugConsole('⚡ Starting quick test...', 'log');
+                    
+                    // Quick system check
+                    this.updateProgress(0, this.totalTests, 'Quick system check...');
+                    await this.runSystemTests();
+                    this.completedTests++;
+                    
+                    // Quick health check
+                    this.updateProgress(this.completedTests, this.totalTests, 'Quick health check...');
+                    await this.runHealthChecks();
+                    this.completedTests++;
+                    
+                    this.updateProgress(this.completedTests, this.totalTests, 'Quick test completed!');
+                    this.addToDebugConsole('✅ Quick test completed!', 'log');
+                    
+                } catch (error) {
+                    this.addToDebugConsole(`❌ Quick test failed: ${error.message}`, 'error');
+                } finally {
+                    this.isRunning = false;
+                }
+            }
+            
+            async runStressTest() {
+                if (this.isRunning) return;
+                
+                this.isRunning = true;
+                
+                try {
+                    this.addToDebugConsole('🔥 Starting stress test...', 'log');
+                    this.updateProgress(0, 1, 'Running 30-second stress test...');
+                    
+                    const stressResults = await window.systemTester.runStressTest(30000);
+                    this.testResults.performance = stressResults;
+                    
+                    this.displayPerformanceResults(stressResults);
+                    this.updateProgress(1, 1, 'Stress test completed!');
+                    this.addToDebugConsole('✅ Stress test completed!', 'log');
+                    
+                } catch (error) {
+                    this.addToDebugConsole(`❌ Stress test failed: ${error.message}`, 'error');
+                } finally {
+                    this.isRunning = false;
+                }
+            }
+            
+            async runSystemTests() {
+                try {
+                    const results = await window.systemTester.runAllTests();
+                    this.testResults.system = results;
+                    this.displaySystemResults(results);
+                } catch (error) {
+                    this.addToDebugConsole(`System tests failed: ${error.message}`, 'error');
+                }
+            }
+            
+            async runModelValidation() {
+                try {
+                    // Create a simple gesture classifier for testing
+                    const gestureClassifier = new GestureClassifier();
+                    await gestureClassifier.loadModel();
+                    
+                    const results = await window.modelValidator.validateModel(gestureClassifier);
+                    this.testResults.model = results;
+                    this.displayModelResults(results);
+                } catch (error) {
+                    this.addToDebugConsole(`Model validation failed: ${error.message}`, 'error');
+                }
+            }
+            
+            async runHealthChecks() {
+                try {
+                    const results = await window.healthMonitor.runAllHealthChecks();
+                    this.testResults.health = results;
+                    this.displayHealthResults(results);
+                } catch (error) {
+                    this.addToDebugConsole(`Health checks failed: ${error.message}`, 'error');
+                }
+            }
+            
+            async runPerformanceTests() {
+                try {
+                    const stressResults = await window.systemTester.runStressTest(10000);
+                    this.testResults.performance = stressResults;
+                    this.displayPerformanceResults(stressResults);
+                } catch (error) {
+                    this.addToDebugConsole(`Performance tests failed: ${error.message}`, 'error');
+                }
+            }
+            
+            displaySystemResults(results) {
+                const container = document.getElementById('systemTestResults');
+                const statusColor = results.status === 'EXCELLENT' ? 'text-green-600' : 
+                                  results.status === 'GOOD' ? 'text-blue-600' : 'text-red-600';
+                
+                container.innerHTML = `
+                    <div class="font-medium ${statusColor}">${results.status}</div>
+                    <div class="text-gray-600">Success Rate: ${results.summary.successRate}%</div>
+                    <div class="text-gray-600">Tests: ${results.summary.passedTests}/${results.summary.totalTests}</div>
+                    <div class="text-gray-600">Critical Failures: ${results.summary.criticalFailures}</div>
+                `;
+            }
+            
+            displayModelResults(results) {
+                const container = document.getElementById('modelTestResults');
+                const statusColor = results.status === 'EXCELLENT' ? 'text-green-600' : 
+                                  results.status === 'GOOD' ? 'text-blue-600' : 'text-red-600';
+                
+                container.innerHTML = `
+                    <div class="font-medium ${statusColor}">${results.status}</div>
+                    <div class="text-gray-600">Accuracy: ${results.summary.overallAccuracy}%</div>
+                    <div class="text-gray-600">Tests: ${results.summary.passedTests}/${results.summary.totalTests}</div>
+                    <div class="text-gray-600">Failed: ${results.summary.failedTests}</div>
+                `;
+            }
+            
+            displayHealthResults(results) {
+                const container = document.getElementById('healthTestResults');
+                let healthyCount = 0;
+                let totalCount = 0;
+                
+                Object.values(results).forEach(result => {
+                    totalCount++;
+                    if (result.status === 'healthy') healthyCount++;
+                });
+                
+                const overallHealth = healthyCount === totalCount ? 'Excellent' : 
+                                    healthyCount >= totalCount * 0.8 ? 'Good' : 'Needs Attention';
+                
+                const statusColor = overallHealth === 'Excellent' ? 'text-green-600' : 
+                                  overallHealth === 'Good' ? 'text-blue-600' : 'text-red-600';
+                
+                container.innerHTML = `
+                    <div class="font-medium ${statusColor}">${overallHealth}</div>
+                    <div class="text-gray-600">Healthy: ${healthyCount}/${totalCount}</div>
+                    <div class="text-gray-600">Components checked: ${totalCount}</div>
+                `;
+            }
+            
+            displayPerformanceResults(results) {
+                const container = document.getElementById('performanceTestResults');
+                const performanceStatus = results.avgInferenceTime < 50 ? 'Excellent' : 
+                                        results.avgInferenceTime < 100 ? 'Good' : 'Needs Improvement';
+                
+                const statusColor = performanceStatus === 'Excellent' ? 'text-green-600' : 
+                                  performanceStatus === 'Good' ? 'text-blue-600' : 'text-red-600';
+                
+                container.innerHTML = `
+                    <div class="font-medium ${statusColor}">${performanceStatus}</div>
+                    <div class="text-gray-600">Avg Inference: ${Math.round(results.avgInferenceTime)}ms</div>
+                    <div class="text-gray-600">Max Memory: ${Math.round(results.maxMemoryUsage)}%</div>
+                    <div class="text-gray-600">Samples: ${results.samples}</div>
+                `;
+            }
+            
+            generateSummaryReport() {
+                const summaryDiv = document.getElementById('summaryReport');
+                const contentDiv = document.getElementById('summaryContent');
+                
+                const overallStatus = this.calculateOverallStatus();
+                const statusColor = overallStatus === 'EXCELLENT' ? 'text-green-600' : 
+                                  overallStatus === 'GOOD' ? 'text-blue-600' : 'text-red-600';
+                
+                contentDiv.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium mb-2">Overall Status</h4>
+                                <div class="text-2xl font-bold ${statusColor}">${overallStatus}</div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium mb-2">Test Summary</h4>
+                                <div class="space-y-1 text-sm">
+                                    <div>System Tests: ${this.testResults.system ? this.testResults.system.status : 'Not Run'}</div>
+                                    <div>Model Validation: ${this.testResults.model ? this.testResults.model.status : 'Not Run'}</div>
+                                    <div>Health Checks: ${this.testResults.health ? 'Completed' : 'Not Run'}</div>
+                                    <div>Performance: ${this.testResults.performance ? 'Completed' : 'Not Run'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium mb-2">Key Metrics</h4>
+                                <div class="space-y-1 text-sm">
+                                    ${this.testResults.system ? `<div>System Success Rate: ${this.testResults.system.summary.successRate}%</div>` : ''}
+                                    ${this.testResults.model ? `<div>Model Accuracy: ${this.testResults.model.summary.overallAccuracy}%</div>` : ''}
+                                    ${this.testResults.performance ? `<div>Avg Inference Time: ${Math.round(this.testResults.performance.avgInferenceTime)}ms</div>` : ''}
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium mb-2">Recommendations</h4>
+                                <div class="space-y-1 text-sm">
+                                    ${this.generateRecommendations().map(rec => `<div>• ${rec}</div>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                summaryDiv.classList.remove('hidden');
+            }
+            
+            calculateOverallStatus() {
+                const statuses = [];
+                
+                if (this.testResults.system) {
+                    statuses.push(this.testResults.system.status);
+                }
+                
+                if (this.testResults.model) {
+                    statuses.push(this.testResults.model.status);
+                }
+                
+                if (statuses.includes('NEEDS_IMPROVEMENT') || statuses.includes('NEEDS_ATTENTION')) {
+                    return 'NEEDS_IMPROVEMENT';
+                }
+                
+                if (statuses.includes('GOOD')) {
+                    return 'GOOD';
+                }
+                
+                return 'EXCELLENT';
+            }
+            
+            generateRecommendations() {
+                const recommendations = [];
+                
+                if (this.testResults.system && this.testResults.system.summary.criticalFailures > 0) {
+                    recommendations.push('Address critical system failures before deployment');
+                }
+                
+                if (this.testResults.model && this.testResults.model.summary.overallAccuracy < 80) {
+                    recommendations.push('Improve model accuracy through additional training');
+                }
+                
+                if (this.testResults.performance && this.testResults.performance.avgInferenceTime > 100) {
+                    recommendations.push('Optimize model performance for better inference speed');
+                }
+                
+                if (recommendations.length === 0) {
+                    recommendations.push('System is performing well - ready for production use');
+                }
+                
+                return recommendations;
+            }
+            
+            exportResults() {
+                const report = {
+                    timestamp: new Date().toISOString(),
+                    overallStatus: this.calculateOverallStatus(),
+                    testResults: this.testResults,
+                    recommendations: this.generateRecommendations(),
+                    systemInfo: {
+                        userAgent: navigator.userAgent,
+                        url: window.location.href,
+                        timestamp: new Date().toISOString()
+                    }
+                };
+                
+                const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `comprehensive-test-report-${new Date().toISOString().slice(0, 19)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                
+                this.addToDebugConsole('📊 Test results exported successfully', 'log');
+            }
+        }
+        
+        // Initialize test suite when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            window.testSuite = new ComprehensiveTestSuite();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnostic Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold text-center mb-8">Diagnostic Test</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Camera Feed -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Camera Feed</h2>
+                <video id="videoElement" class="w-full h-auto rounded-lg mb-4" autoplay muted playsinline></video>
+                <canvas id="outputCanvas" class="w-full h-auto rounded-lg border"></canvas>
+                <div class="mt-4">
+                    <button id="startCamera" class="bg-blue-500 text-white px-4 py-2 rounded mr-2">Start Camera</button>
+                    <button id="stopCamera" class="bg-red-500 text-white px-4 py-2 rounded">Stop Camera</button>
+                </div>
+            </div>
+            
+            <!-- Recognition Results -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Recognition Results</h2>
+                <div id="gestureDisplay" class="text-4xl font-bold text-center mb-4 text-blue-600">
+                    Ready
+                </div>
+                <div id="confidenceDisplay" class="text-lg text-center mb-4">
+                    Confidence: --
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                    <div id="confidenceBar" class="bg-blue-500 h-4 rounded-full" style="width: 0%"></div>
+                </div>
+                <div id="statusDisplay" class="text-sm text-gray-600">
+                    Status: Waiting for camera...
+                </div>
+            </div>
+        </div>
+        
+        <!-- Debug Information -->
+        <div class="mt-6 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Debug Information</h2>
+            <div id="debugInfo" class="space-y-2 text-sm max-h-64 overflow-y-auto">
+                <div>Initializing...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <script>
+        const videoElement = document.getElementById('videoElement');
+        const outputCanvas = document.getElementById('outputCanvas');
+        const ctx = outputCanvas.getContext('2d');
+        const gestureDisplay = document.getElementById('gestureDisplay');
+        const confidenceDisplay = document.getElementById('confidenceDisplay');
+        const confidenceBar = document.getElementById('confidenceBar');
+        const statusDisplay = document.getElementById('statusDisplay');
+        const debugInfo = document.getElementById('debugInfo');
+        
+        let hands = null;
+        let camera = null;
+        let isRunning = false;
+        let frameCount = 0;
+        
+        // Update debug information
+        function updateDebugInfo(message) {
+            const timestamp = new Date().toLocaleTimeString();
+            const debugDiv = document.createElement('div');
+            debugDiv.innerHTML = `[${timestamp}] ${message}`;
+            debugInfo.appendChild(debugDiv);
+            debugInfo.scrollTop = debugInfo.scrollHeight;
+        }
+        
+        // Initialize MediaPipe Hands
+        async function initializeHands() {
+            try {
+                updateDebugInfo('Checking MediaPipe Hands availability...');
+                
+                // Wait for MediaPipe to be available
+                let attempts = 0;
+                while (attempts < 50) {
+                    if (typeof Hands !== 'undefined') {
+                        break;
+                    }
+                    await new Promise(resolve => setTimeout(resolve, 100));
+                    attempts++;
+                }
+                
+                if (typeof Hands === 'undefined') {
+                    throw new Error('MediaPipe Hands library not loaded after 5 seconds');
+                }
+                
+                updateDebugInfo('MediaPipe Hands library found, initializing...');
+                
+                hands = new Hands({
+                    locateFile: (file) => {
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                    }
+                });
+                
+                hands.setOptions({
+                    maxNumHands: 1,
+                    modelComplexity: 1,
+                    minDetectionConfidence: 0.5,
+                    minTrackingConfidence: 0.5
+                });
+                
+                hands.onResults(onHandsResults);
+                
+                updateDebugInfo('✓ MediaPipe Hands initialized successfully');
+                return true;
+            } catch (error) {
+                updateDebugInfo(`✗ MediaPipe Hands initialization failed: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // Handle hand detection results
+        function onHandsResults(results) {
+            frameCount++;
+            
+            ctx.save();
+            ctx.clearRect(0, 0, outputCanvas.width, outputCanvas.height);
+            
+            if (results.multiHandLandmarks && results.multiHandLandmarks.length > 0) {
+                const landmarks = results.multiHandLandmarks[0];
+                const handedness = results.multiHandedness[0];
+                
+                // Draw hand landmarks
+                DrawingUtils.drawConnectors(ctx, landmarks, Hands.HAND_CONNECTIONS, {color: '#00FF00', lineWidth: 2});
+                DrawingUtils.drawLandmarks(ctx, landmarks, {color: '#FF0000', lineWidth: 2, radius: 3});
+                
+                // Detect gesture
+                const gesture = detectGesture(landmarks);
+                
+                // Update display
+                gestureDisplay.textContent = gesture.gesture;
+                confidenceDisplay.textContent = `Confidence: ${(gesture.confidence * 100).toFixed(1)}%`;
+                confidenceBar.style.width = `${gesture.confidence * 100}%`;
+                
+                // Update status
+                statusDisplay.textContent = `Status: Hand detected (${handedness.label}) - Frame: ${frameCount}`;
+                
+                // Update debug info occasionally
+                if (frameCount % 30 === 0) { // Every 30 frames
+                    updateDebugInfo(`Frame ${frameCount}: ${gesture.gesture} (${(gesture.confidence * 100).toFixed(1)}%)`);
+                }
+            } else {
+                // No hands detected
+                gestureDisplay.textContent = 'No Hand';
+                confidenceDisplay.textContent = 'Confidence: 0%';
+                confidenceBar.style.width = '0%';
+                statusDisplay.textContent = `Status: No hand detected - Frame: ${frameCount}`;
+            }
+            
+            ctx.restore();
+        }
+        
+        // Simple gesture detection
+        function detectGesture(landmarks) {
+            if (!landmarks || landmarks.length < 21) {
+                return { gesture: 'Unknown', confidence: 0 };
+            }
+            
+            // Get key landmarks
+            const thumbTip = landmarks[4];
+            const indexTip = landmarks[8];
+            const middleTip = landmarks[12];
+            const ringTip = landmarks[16];
+            const pinkyTip = landmarks[20];
+            
+            // Calculate finger extensions
+            const thumbUp = thumbTip.y < landmarks[2].y;
+            const indexUp = indexTip.y < landmarks[5].y;
+            const middleUp = middleTip.y < landmarks[9].y;
+            const ringUp = ringTip.y < landmarks[13].y;
+            const pinkyUp = pinkyTip.y < landmarks[17].y;
+            
+            // Count extended fingers
+            const extendedFingers = [thumbUp, indexUp, middleUp, ringUp, pinkyUp].filter(Boolean).length;
+            
+            // Simple gesture classification
+            if (extendedFingers === 0) {
+                return { gesture: 'Fist', confidence: 0.9 };
+            } else if (extendedFingers === 1 && indexUp) {
+                return { gesture: 'Point', confidence: 0.8 };
+            } else if (extendedFingers === 2 && indexUp && middleUp) {
+                return { gesture: 'Peace', confidence: 0.8 };
+            } else if (extendedFingers === 3 && indexUp && middleUp && ringUp) {
+                return { gesture: 'Three', confidence: 0.7 };
+            } else if (extendedFingers === 4 && !thumbUp) {
+                return { gesture: 'Four', confidence: 0.8 };
+            } else if (extendedFingers === 5) {
+                return { gesture: 'Open Hand', confidence: 0.9 };
+            } else if (thumbUp && indexUp && !middleUp && !ringUp && !pinkyUp) {
+                return { gesture: 'Gun', confidence: 0.7 };
+            } else {
+                return { gesture: 'Unknown', confidence: 0.3 };
+            }
+        }
+        
+        // Start camera
+        async function startCamera() {
+            try {
+                updateDebugInfo('Starting camera...');
+                
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 }
+                });
+                
+                videoElement.srcObject = stream;
+                outputCanvas.width = 640;
+                outputCanvas.height = 480;
+                
+                updateDebugInfo('✓ Camera started successfully');
+                
+                // Initialize camera for MediaPipe
+                camera = new Camera(videoElement, {
+                    onFrame: async () => {
+                        if (hands && isRunning) {
+                            await hands.send({image: videoElement});
+                        }
+                    },
+                    width: 640,
+                    height: 480
+                });
+                
+                camera.start();
+                isRunning = true;
+                updateDebugInfo('✓ MediaPipe camera started');
+                
+            } catch (error) {
+                updateDebugInfo(`✗ Camera error: ${error.message}`);
+            }
+        }
+        
+        // Stop camera
+        function stopCamera() {
+            if (camera) {
+                camera.stop();
+                camera = null;
+            }
+            
+            if (videoElement.srcObject) {
+                videoElement.srcObject.getTracks().forEach(track => track.stop());
+                videoElement.srcObject = null;
+            }
+            
+            isRunning = false;
+            frameCount = 0;
+            updateDebugInfo('Camera stopped');
+        }
+        
+        // Event listeners
+        document.getElementById('startCamera').addEventListener('click', startCamera);
+        document.getElementById('stopCamera').addEventListener('click', stopCamera);
+        
+        // Initialize on load
+        window.addEventListener('load', async () => {
+            updateDebugInfo('Page loaded, initializing...');
+            const success = await initializeHands();
+            if (success) {
+                updateDebugInfo('✓ System ready for testing');
+            } else {
+                updateDebugInfo('✗ System initialization failed');
+            }
+        });
+    </script>
+</body>
+</html>

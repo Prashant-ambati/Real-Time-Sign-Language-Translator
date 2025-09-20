@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test - Sign Language Translator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- MediaPipe Hands -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+    
+    <!-- TensorFlow.js -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">Debug Test - Sign Language Translator</h1>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Dependency Check</h2>
+            <div id="dependencyStatus" class="space-y-2">
+                <!-- Status will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Camera Test</h2>
+            <div class="space-y-4">
+                <button id="testCamera" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded">
+                    Test Camera Access
+                </button>
+                <div id="cameraStatus" class="text-sm text-gray-600">
+                    Click button to test camera
+                </div>
+                <video id="testVideo" class="w-full max-w-md" autoplay muted playsinline style="display: none;"></video>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">MediaPipe Test</h2>
+            <div class="space-y-4">
+                <button id="testMediaPipe" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded">
+                    Test MediaPipe Hands
+                </button>
+                <div id="mediaPipeStatus" class="text-sm text-gray-600">
+                    Click button to test MediaPipe
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+            <h2 class="text-xl font-semibold mb-4">TensorFlow.js Test</h2>
+            <div class="space-y-4">
+                <button id="testTensorFlow" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded">
+                    Test TensorFlow.js
+                </button>
+                <div id="tensorFlowStatus" class="text-sm text-gray-600">
+                    Click button to test TensorFlow.js
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold mb-4">Debug Log</h2>
+            <div id="debugLog" class="bg-gray-100 p-4 rounded text-sm font-mono max-h-96 overflow-y-auto">
+                <!-- Debug messages will appear here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Debug logging
+        const debugLog = document.getElementById('debugLog');
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addToDebugLog(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = type === 'error' ? 'text-red-600' : type === 'warn' ? 'text-yellow-600' : 'text-gray-800';
+            logEntry.textContent = `[${timestamp}] ${message}`;
+            debugLog.appendChild(logEntry);
+            debugLog.scrollTop = debugLog.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            addToDebugLog(args.join(' '), 'log');
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            addToDebugLog(args.join(' '), 'error');
+        };
+        
+        console.warn = function(...args) {
+            originalConsoleWarn.apply(console, args);
+            addToDebugLog(args.join(' '), 'warn');
+        };
+        
+        // Dependency check
+        function checkDependencies() {
+            const dependencyStatus = document.getElementById('dependencyStatus');
+            const dependencies = [
+                { name: 'MediaPipe Hands', check: () => typeof Hands !== 'undefined' || typeof window.Hands !== 'undefined' },
+                { name: 'TensorFlow.js', check: () => typeof tf !== 'undefined' },
+                { name: 'getUserMedia', check: () => navigator.mediaDevices && navigator.mediaDevices.getUserMedia },
+                { name: 'WebGL', check: () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        return !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'));
+                    } catch (e) {
+                        return false;
+                    }
+                }}
+            ];
+            
+            dependencies.forEach(dep => {
+                const status = dep.check();
+                const statusDiv = document.createElement('div');
+                statusDiv.className = `flex items-center space-x-2 ${status ? 'text-green-600' : 'text-red-600'}`;
+                statusDiv.innerHTML = `
+                    <span>${status ? '✅' : '❌'}</span>
+                    <span>${dep.name}: ${status ? 'Available' : 'Not Available'}</span>
+                `;
+                dependencyStatus.appendChild(statusDiv);
+            });
+            
+            console.log('Dependency check completed');
+        }
+        
+        // Camera test
+        async function testCamera() {
+            const button = document.getElementById('testCamera');
+            const status = document.getElementById('cameraStatus');
+            const video = document.getElementById('testVideo');
+            
+            button.disabled = true;
+            status.textContent = 'Testing camera access...';
+            
+            try {
+                console.log('Testing camera access...');
+                
+                // Check available devices
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                console.log(`Found ${videoDevices.length} video devices`);
+                
+                // Request camera access
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { width: 640, height: 480 },
+                    audio: false
+                });
+                
+                video.srcObject = stream;
+                video.style.display = 'block';
+                
+                status.textContent = 'Camera access successful!';
+                status.className = 'text-sm text-green-600';
+                
+                console.log('Camera test successful');
+                
+                // Stop stream after 5 seconds
+                setTimeout(() => {
+                    stream.getTracks().forEach(track => track.stop());
+                    video.style.display = 'none';
+                    status.textContent = 'Camera test completed';
+                }, 5000);
+                
+            } catch (error) {
+                console.error('Camera test failed:', error);
+                status.textContent = `Camera test failed: ${error.message}`;
+                status.className = 'text-sm text-red-600';
+            }
+            
+            button.disabled = false;
+        }
+        
+        // MediaPipe test
+        async function testMediaPipe() {
+            const button = document.getElementById('testMediaPipe');
+            const status = document.getElementById('mediaPipeStatus');
+            
+            button.disabled = true;
+            status.textContent = 'Testing MediaPipe Hands...';
+            
+            try {
+                console.log('Testing MediaPipe Hands...');
+                
+                // Check if MediaPipe is available
+                const HandsConstructor = typeof Hands !== 'undefined' ? Hands : window.Hands;
+                if (!HandsConstructor) {
+                    throw new Error('MediaPipe Hands not available');
+                }
+                
+                // Create Hands instance
+                const hands = new HandsConstructor({
+                    locateFile: (file) => {
+                        return `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`;
+                    }
+                });
+                
+                // Configure the model
+                hands.setOptions({
+                    maxNumHands: 2,
+                    modelComplexity: 1,
+                    minDetectionConfidence: 0.7,
+                    minTrackingConfidence: 0.5
+                });
+                
+                // Set up result handler
+                hands.onResults((results) => {
+                    console.log('MediaPipe results received');
+                });
+                
+                status.textContent = 'MediaPipe Hands initialized successfully!';
+                status.className = 'text-sm text-green-600';
+                
+                console.log('MediaPipe test successful');
+                
+            } catch (error) {
+                console.error('MediaPipe test failed:', error);
+                status.textContent = `MediaPipe test failed: ${error.message}`;
+                status.className = 'text-sm text-red-600';
+            }
+            
+            button.disabled = false;
+        }
+        
+        // TensorFlow.js test
+        async function testTensorFlow() {
+            const button = document.getElementById('testTensorFlow');
+            const status = document.getElementById('tensorFlowStatus');
+            
+            button.disabled = true;
+            status.textContent = 'Testing TensorFlow.js...';
+            
+            try {
+                console.log('Testing TensorFlow.js...');
+                
+                if (typeof tf === 'undefined') {
+                    throw new Error('TensorFlow.js not available');
+                }
+                
+                console.log(`TensorFlow.js version: ${tf.version.tfjs}`);
+                console.log('Available backends:', tf.engine().backendNames);
+                
+                // Test backend setup
+                await tf.setBackend('webgl');
+                await tf.ready();
+                console.log(`Current backend: ${tf.getBackend()}`);
+                
+                // Test simple model creation
+                const model = tf.sequential({
+                    layers: [
+                        tf.layers.dense({ inputShape: [10], units: 5, activation: 'relu' }),
+                        tf.layers.dense({ units: 1, activation: 'sigmoid' })
+                    ]
+                });
+                
+                model.compile({
+                    optimizer: 'adam',
+                    loss: 'binaryCrossentropy'
+                });
+                
+                // Test prediction
+                const input = tf.randomNormal([1, 10]);
+                const prediction = model.predict(input);
+                console.log('Test prediction shape:', prediction.shape);
+                
+                // Clean up
+                input.dispose();
+                prediction.dispose();
+                model.dispose();
+                
+                status.textContent = 'TensorFlow.js test successful!';
+                status.className = 'text-sm text-green-600';
+                
+                console.log('TensorFlow.js test successful');
+                
+            } catch (error) {
+                console.error('TensorFlow.js test failed:', error);
+                status.textContent = `TensorFlow.js test failed: ${error.message}`;
+                status.className = 'text-sm text-red-600';
+            }
+            
+            button.disabled = false;
+        }
+        
+        // Enhanced debugging functions
+        async function runSystemTests() {
+            const button = document.getElementById('runSystemTests');
+            const results = document.getElementById('testResults');
+            
+            button.disabled = true;
+            button.textContent = 'Running Tests...';
+            results.innerHTML = '<div class="text-blue-600">Running comprehensive system tests...</div>';
+            
+            try {
+                const report = await window.systemTester.runAllTests();
+                displayTestReport(report, results);
+            } catch (error) {
+                results.innerHTML = `<div class="text-red-600">Test failed: ${error.message}</div>`;
+            }
+            
+            button.disabled = false;
+            button.textContent = 'Run Comprehensive Tests';
+        }
+        
+        async function runStressTest() {
+            const button = document.getElementById('runStressTest');
+            const results = document.getElementById('testResults');
+            
+            button.disabled = true;
+            button.textContent = 'Running Stress Test...';
+            results.innerHTML = '<div class="text-orange-600">Running 30-second stress test...</div>';
+            
+            try {
+                const stressResults = await window.systemTester.runStressTest(30000);
+                displayStressResults(stressResults, results);
+            } catch (error) {
+                results.innerHTML = `<div class="text-red-600">Stress test failed: ${error.message}</div>`;
+            }
+            
+            button.disabled = false;
+            button.textContent = 'Run Stress Test';
+        }
+        
+        function displayTestReport(report, container) {
+            const statusColor = report.status === 'EXCELLENT' ? 'text-green-600' : 
+                              report.status === 'GOOD' ? 'text-blue-600' : 'text-red-600';
+            
+            let html = `
+                <div class="border rounded p-4">
+                    <h3 class="font-bold ${statusColor} mb-2">System Status: ${report.status}</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+                        <div>Total Tests: ${report.summary.totalTests}</div>
+                        <div>Success Rate: ${report.summary.successRate}%</div>
+                        <div>Critical Failures: ${report.summary.criticalFailures}</div>
+                        <div>Warnings: ${report.summary.warnings}</div>
+                    </div>
+            `;
+            
+            // Add category results
+            Object.entries(report.categories).forEach(([category, data]) => {
+                const categoryColor = data.failed === 0 ? 'text-green-600' : 'text-red-600';
+                html += `
+                    <div class="mb-2">
+                        <span class="font-medium ${categoryColor}">${category}:</span>
+                        ${data.passed}/${data.total} passed
+                    </div>
+                `;
+            });
+            
+            // Add recommendations
+            if (report.recommendations.length > 0) {
+                html += '<div class="mt-4"><h4 class="font-medium mb-2">Recommendations:</h4><ul class="text-sm space-y-1">';
+                report.recommendations.forEach(rec => {
+                    html += `<li>• ${rec}</li>`;
+                });
+                html += '</ul></div>';
+            }
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        function displayStressResults(results, container) {
+            const html = `
+                <div class="border rounded p-4">
+                    <h3 class="font-bold text-orange-600 mb-2">Stress Test Results</h3>
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>Duration: ${Math.round(results.duration)}ms</div>
+                        <div>Samples: ${results.samples}</div>
+                        <div>Avg Inference: ${Math.round(results.avgInferenceTime)}ms</div>
+                        <div>Max Memory: ${Math.round(results.maxMemoryUsage)}%</div>
+                        <div>Errors: ${results.errorCount}</div>
+                        <div>Performance: ${results.avgInferenceTime < 50 ? 'Good' : 'Needs Improvement'}</div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+        
+        async function checkSystemHealth() {
+            const button = document.getElementById('checkHealth');
+            const results = document.getElementById('healthResults');
+            
+            button.disabled = true;
+            results.innerHTML = '<div class="text-blue-600">Checking system health...</div>';
+            
+            try {
+                const health = await window.healthMonitor.runAllHealthChecks();
+                displayHealthResults(health, results);
+            } catch (error) {
+                results.innerHTML = `<div class="text-red-600">Health check failed: ${error.message}</div>`;
+            }
+            
+            button.disabled = false;
+        }
+        
+        function displayHealthResults(health, container) {
+            let html = '<div class="border rounded p-4"><h3 class="font-bold mb-2">Health Check Results</h3>';
+            
+            Object.entries(health).forEach(([component, result]) => {
+                const statusColor = result.status === 'healthy' ? 'text-green-600' : 
+                                  result.status === 'warning' ? 'text-yellow-600' : 'text-red-600';
+                html += `
+                    <div class="mb-2">
+                        <span class="font-medium">${component}:</span>
+                        <span class="${statusColor}">${result.status}</span>
+                        <div class="text-sm text-gray-600">${result.message}</div>
+                    </div>
+                `;
+            });
+            
+            html += '</div>';
+            container.innerHTML = html;
+        }
+        
+        function generateDiagnostics() {
+            const button = document.getElementById('generateDiagnostics');
+            const results = document.getElementById('healthResults');
+            
+            button.disabled = true;
+            
+            try {
+                const diagnostics = window.healthMonitor.generateDiagnosticReport();
+                const blob = new Blob([JSON.stringify(diagnostics, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `diagnostics-${new Date().toISOString().slice(0, 19)}.json`;
+                a.click();
+                
+                results.innerHTML = '<div class="text-green-600">Diagnostics report downloaded</div>';
+                
+            } catch (error) {
+                results.innerHTML = `<div class="text-red-600">Failed to generate diagnostics: ${error.message}</div>`;
+            }
+            
+            button.disabled = false;
+        }
+        
+        function clearDebugLog() {
+            document.getElementById('debugLog').innerHTML = '';
+        }
+        
+        function exportDebugLog() {
+            const logContent = document.getElementById('debugLog').textContent;
+            const blob = new Blob([logContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `debug-log-${new Date().toISOString().slice(0, 19)}.txt`;
+            a.click();
+        }
+        
+        // Set up event listeners
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Debug test page loaded');
+            
+            checkDependencies();
+            
+            document.getElementById('testCamera').addEventListener('click', testCamera);
+            document.getElementById('testMediaPipe').addEventListener('click', testMediaPipe);
+            document.getElementById('testTensorFlow').addEventListener('click', testTensorFlow);
+            
+            // Enhanced debugging features
+            if (document.getElementById('runSystemTests')) {
+                document.getElementById('runSystemTests').addEventListener('click', runSystemTests);
+            }
+            if (document.getElementById('runStressTest')) {
+                document.getElementById('runStressTest').addEventListener('click', runStressTest);
+            }
+            if (document.getElementById('checkHealth')) {
+                document.getElementById('checkHealth').addEventListener('click', checkSystemHealth);
+            }
+            if (document.getElementById('generateDiagnostics')) {
+                document.getElementById('generateDiagnostics').addEventListener('click', generateDiagnostics);
+            }
+            if (document.getElementById('clearLog')) {
+                document.getElementById('clearLog').addEventListener('click', clearDebugLog);
+            }
+            if (document.getElementById('exportLog')) {
+                document.getElementById('exportLog').addEventListener('click', exportDebugLog);
+            }
+        });
+    </script>
+    
+    <!-- Include Testing and Monitoring Systems -->
+    <script src="js/error-handler.js"></script>
+    <script src="js/health-monitor.js"></script>
+    <script src="js/system-tester.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera Debug Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .status { margin: 10px 0; padding: 10px; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .warning { background: #fff3cd; color: #856404; }
+        video { width: 100%; max-width: 640px; border: 1px solid #ccc; }
+        button { padding: 10px 20px; margin: 5px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Camera Debug Test</h1>
+    
+    <div id="status"></div>
+    
+    <button onclick="testBasicCamera()">Test Basic Camera</button>
+    <button onclick="testConstraints()">Test with Constraints</button>
+    <button onclick="checkPermissions()">Check Permissions</button>
+    <button onclick="listDevices()">List Devices</button>
+    
+    <video id="video" autoplay muted playsinline style="display: none;"></video>
+    
+    <div id="log" style="background: #f5f5f5; padding: 10px; margin-top: 20px; height: 300px; overflow-y: auto; font-family: monospace;"></div>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        const logDiv = document.getElementById('log');
+        const video = document.getElementById('video');
+        
+        function log(message, type = 'info') {
+            const timestamp = new Date().toLocaleTimeString();
+            const div = document.createElement('div');
+            div.textContent = `[${timestamp}] ${message}`;
+            div.style.color = type === 'error' ? 'red' : type === 'warn' ? 'orange' : 'black';
+            logDiv.appendChild(div);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(message);
+        }
+        
+        function showStatus(message, type = 'info') {
+            statusDiv.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+        
+        async function testBasicCamera() {
+            log('Testing basic camera access...');
+            showStatus('Testing basic camera access...', 'warning');
+            
+            try {
+                // Check if getUserMedia is supported
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia not supported');
+                }
+                
+                log('getUserMedia is supported');
+                
+                // Request basic camera access
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                log('Camera access granted!');
+                
+                // Display video
+                video.srcObject = stream;
+                video.style.display = 'block';
+                
+                showStatus('✅ Camera working! Basic test passed.', 'success');
+                
+                // Stop after 5 seconds
+                setTimeout(() => {
+                    stream.getTracks().forEach(track => track.stop());
+                    video.style.display = 'none';
+                    log('Camera stopped');
+                }, 5000);
+                
+            } catch (error) {
+                log(`Camera test failed: ${error.message}`, 'error');
+                showStatus(`❌ Camera test failed: ${error.message}`, 'error');
+                
+                if (error.name === 'NotAllowedError') {
+                    showStatus('❌ Camera permission denied. Please allow camera access.', 'error');
+                } else if (error.name === 'NotFoundError') {
+                    showStatus('❌ No camera found. Please connect a camera.', 'error');
+                } else if (error.name === 'NotReadableError') {
+                    showStatus('❌ Camera is being used by another application.', 'error');
+                }
+            }
+        }
+        
+        async function testConstraints() {
+            log('Testing camera with constraints...');
+            showStatus('Testing camera with constraints...', 'warning');
+            
+            try {
+                const constraints = {
+                    video: {
+                        width: { ideal: 640, max: 1280 },
+                        height: { ideal: 480, max: 720 },
+                        frameRate: { ideal: 30, max: 60 },
+                        facingMode: 'user'
+                    },
+                    audio: false
+                };
+                
+                log('Requesting camera with constraints: ' + JSON.stringify(constraints));
+                
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                log('Camera access with constraints granted!');
+                
+                const videoTrack = stream.getVideoTracks()[0];
+                const settings = videoTrack.getSettings();
+                log(`Video settings: ${settings.width}x${settings.height} @ ${settings.frameRate}fps`);
+                
+                video.srcObject = stream;
+                video.style.display = 'block';
+                
+                showStatus('✅ Camera with constraints working!', 'success');
+                
+                setTimeout(() => {
+                    stream.getTracks().forEach(track => track.stop());
+                    video.style.display = 'none';
+                    log('Camera stopped');
+                }, 5000);
+                
+            } catch (error) {
+                log(`Constraints test failed: ${error.message}`, 'error');
+                showStatus(`❌ Constraints test failed: ${error.message}`, 'error');
+            }
+        }
+        
+        async function checkPermissions() {
+            log('Checking camera permissions...');
+            
+            try {
+                if ('permissions' in navigator) {
+                    const permission = await navigator.permissions.query({ name: 'camera' });
+                    log(`Camera permission state: ${permission.state}`);
+                    
+                    if (permission.state === 'granted') {
+                        showStatus('✅ Camera permission granted', 'success');
+                    } else if (permission.state === 'denied') {
+                        showStatus('❌ Camera permission denied', 'error');
+                    } else {
+                        showStatus('⚠️ Camera permission not yet determined', 'warning');
+                    }
+                } else {
+                    log('Permissions API not supported');
+                    showStatus('⚠️ Cannot check permissions - API not supported', 'warning');
+                }
+            } catch (error) {
+                log(`Permission check failed: ${error.message}`, 'error');
+                showStatus(`❌ Permission check failed: ${error.message}`, 'error');
+            }
+        }
+        
+        async function listDevices() {
+            log('Listing media devices...');
+            
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(device => device.kind === 'videoinput');
+                const audioDevices = devices.filter(device => device.kind === 'audioinput');
+                
+                log(`Found ${videoDevices.length} video devices:`);
+                videoDevices.forEach((device, index) => {
+                    log(`  ${index + 1}. ${device.label || 'Unknown Camera'} (${device.deviceId.slice(0, 8)}...)`);
+                });
+                
+                log(`Found ${audioDevices.length} audio devices:`);
+                audioDevices.forEach((device, index) => {
+                    log(`  ${index + 1}. ${device.label || 'Unknown Microphone'} (${device.deviceId.slice(0, 8)}...)`);
+                });
+                
+                if (videoDevices.length === 0) {
+                    showStatus('❌ No video devices found', 'error');
+                } else {
+                    showStatus(`✅ Found ${videoDevices.length} video device(s)`, 'success');
+                }
+                
+            } catch (error) {
+                log(`Device enumeration failed: ${error.message}`, 'error');
+                showStatus(`❌ Device enumeration failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Initial checks
+        document.addEventListener('DOMContentLoaded', () => {
+            log('Camera debug test loaded');
+            
+            // Check basic support
+            if (!navigator.mediaDevices) {
+                showStatus('❌ MediaDevices API not supported', 'error');
+                log('MediaDevices API not supported', 'error');
+            } else if (!navigator.mediaDevices.getUserMedia) {
+                showStatus('❌ getUserMedia not supported', 'error');
+                log('getUserMedia not supported', 'error');
+            } else {
+                showStatus('✅ Camera APIs supported - ready for testing', 'success');
+                log('Camera APIs supported');
+            }
+            
+            // Check if running on HTTPS or localhost
+            if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                showStatus('⚠️ Camera requires HTTPS or localhost', 'warning');
+                log('Warning: Camera access requires HTTPS or localhost', 'warn');
+            }
+        });
+    </script>
+</body>
+</html>

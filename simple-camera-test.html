@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Camera Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        button { padding: 15px 30px; font-size: 18px; margin: 10px; }
+        video { width: 100%; max-width: 640px; border: 2px solid #333; }
+        .status { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <h1>🎥 Simple Camera Test</h1>
+    
+    <button onclick="startCamera()">Start Camera</button>
+    <button onclick="stopCamera()">Stop Camera</button>
+    
+    <div id="status"></div>
+    
+    <video id="video" autoplay muted playsinline></video>
+    
+    <script>
+        let stream = null;
+        const video = document.getElementById('video');
+        const statusDiv = document.getElementById('status');
+        
+        function showStatus(message, isError = false) {
+            statusDiv.innerHTML = `<div class="status ${isError ? 'error' : 'success'}">${message}</div>`;
+            console.log(message);
+        }
+        
+        async function startCamera() {
+            try {
+                showStatus('Requesting camera access...');
+                
+                // Simple camera request
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480 },
+                    audio: false 
+                });
+                
+                video.srcObject = stream;
+                showStatus('✅ Camera started successfully!');
+                
+            } catch (error) {
+                console.error('Camera error:', error);
+                showStatus(`❌ Camera failed: ${error.message}`, true);
+                
+                if (error.name === 'NotAllowedError') {
+                    showStatus('❌ Camera permission denied. Please allow camera access in your browser.', true);
+                } else if (error.name === 'NotFoundError') {
+                    showStatus('❌ No camera found. Please connect a camera device.', true);
+                } else if (error.name === 'NotReadableError') {
+                    showStatus('❌ Camera is being used by another application.', true);
+                } else if (error.name === 'OverconstrainedError') {
+                    showStatus('❌ Camera constraints not supported. Trying basic settings...', true);
+                    
+                    // Try with basic constraints
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                        video.srcObject = stream;
+                        showStatus('✅ Camera started with basic settings!');
+                    } catch (basicError) {
+                        showStatus(`❌ Basic camera also failed: ${basicError.message}`, true);
+                    }
+                }
+            }
+        }
+        
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.srcObject = null;
+                stream = null;
+                showStatus('Camera stopped');
+            } else {
+                showStatus('No camera to stop');
+            }
+        }
+        
+        // Check initial support
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showStatus('❌ Camera not supported in this browser', true);
+        } else {
+            showStatus('✅ Camera API supported - click Start Camera to test');
+        }
+        
+        // Check HTTPS requirement
+        if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+            showStatus('⚠️ Camera requires HTTPS or localhost for security', true);
+        }
+    </script>
+</body>
+</html>
