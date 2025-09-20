@@ -29,9 +29,6 @@ A real-time browser-based sign language translator using computer vision and mac
 - **Memory Management** with automatic cleanup
 - **Cross-Browser Compatibility**
 
-## 🚀 Live Demo
-
-Visit the live application: [Sign Language Translator](https://prashantambat.xyz)
 
 ## 🛠️ Technologies Used
 
