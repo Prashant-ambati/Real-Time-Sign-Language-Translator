@@ -1,5 +1,13 @@
 # 🤟 Sign Language Translator
 
+**[Try the interactive demo](https://prashant-ambati.github.io/Real-Time-Sign-Language-Translator/)** · [Demo source](docs/demo.js) · No sign-in required
+
+Change the hand pose and inspect the label produced by the project’s rule-based classifier.
+
+Synthetic landmarks exercise the original detectBasicGesture function. The labels are heuristic and do not constitute sign-language translation. No camera required.
+
+Run locally with `python3 -m http.server 8000 --directory docs` and open http://localhost:8000.
+
 A real-time browser-based sign language translator using computer vision and machine learning. Built by [Prashant Ambati](https://prashantambat.xyz).
 
 ![Sign Language Translator](https://img.shields.io/badge/Status-Production%20Ready-brightgreen)
