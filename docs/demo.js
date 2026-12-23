@@ -113,11 +113,19 @@ const poses = {
 }
 field('pose', 'Pose', 'Two fingers', Object.keys(poses))
 slider('width', 'Finger spacing', 12, 6, 17)
+let points
+button('Export landmarks', () => download('pose.json', JSON.stringify(points)))
+field('edit', 'Override preset', 'No', ['No', 'Yes'])
+for (const [i, f] of ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'].entries())
+  field('digit' + i, f, i === 1 || i === 2 ? 'Up' : 'Down', ['Up', 'Down'])
 function render() {
   let pts = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.9, z: 0 })),
     lines = ''
   for (let j = 0; j < 5; j++) {
-    let extended = poses[val('pose')].includes(j),
+    let extended =
+        val('edit') === 'Yes'
+          ? val('digit' + j) === 'Up'
+          : poses[val('pose')].includes(j),
       x = 0.5 + ((j - 2) * num('width')) / 100
     for (let i = 1; i <= 4; i++) {
       let k = 4 * j + i
@@ -144,6 +152,15 @@ function render() {
     '<svg viewBox="0 0 300 200">' +
     lines +
     '</svg><small>21 hand landmarks · synthetic pose</small>'
+  points = pts
 }
 
 render()
+
+function download(name, text) {
+  const a = document.createElement('a')
+  a.download = name
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }))
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+}

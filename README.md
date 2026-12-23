@@ -1,6 +1,6 @@
 # 🤟 Sign Language Translator
 
-**[Try the interactive demo](https://prashant-ambati.github.io/Real-Time-Sign-Language-Translator/)** · [Demo source](docs/demo.js) · No sign-in required
+[Showcase](https://prashant-ambati.github.io/Prashant-ambati/showcases/gesture-explorer/) · **[Open live app](https://prashant-ambati.github.io/Real-Time-Sign-Language-Translator/)** · [App source](docs/demo.js) · No sign-in required
 
 Change the hand pose and inspect the label produced by the project’s rule-based classifier.
 
@@ -244,3 +244,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
   <p><strong>Built with ❤️ for accessibility and inclusion</strong></p>
   <p>If this project helps you, please consider giving it a ⭐!</p>
 </div>
+## Browser workspace
+
+Use the run library to save up to 12 reports in this browser and compare them side by side. Export a current run as CSV or JSON, or import a JSON report from this app. Reports include entered text and results. Review them before sharing. Uploaded image pixels are excluded.
